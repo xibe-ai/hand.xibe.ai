@@ -5,8 +5,8 @@
 
 :root {
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --fs: 14.5px;
-  --lh: 1.62;
+  --fs: 15px;
+  --lh: 1.7;
   --step: 8ms;                /* one typed character */
   --pause: 60ms;              /* Enter, before the output */
   --bar-h: 30px;
@@ -135,7 +135,10 @@ button { font: inherit; color: inherit; }
 .ctl .ctl-x:hover { background: var(--c1); color: var(--paper); border-top-right-radius: 12px; }
 .tabs-fill { cursor: default; }
 
-.screen { padding: 26px 34px 30px 40px; min-height: calc(100vh - var(--bar-h) - 120px); }
+.screen { padding: 26px 34px 30px 40px; min-height: calc(100vh - var(--bar-h) - 120px); border-radius: 0 0 12px 12px; }
+/* a reading layer under the text: the window stays glass at the edges and
+   the tab bar, but the wallpaper's colours don't wash out the words */
+.screen { background: rgba(var(--paper-rgb), 0.42); }
 .screen.cleared > :not(.shell) { display: none; }
 body:not(.no-mm) .screen { padding-right: 124px; }
 
@@ -221,7 +224,7 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 .desk-note .f2 { color: rgba(255, 255, 255, 0.75); }
 
 /* ------------------------------------------------------------- the session */
-.blk { position: relative; margin: 0 0 30px; }
+.blk { position: relative; margin: 0 0 2.6em; }
 /* hand marks every prompt in the gutter (OSC 133); green: it succeeded */
 .blk > .ps1::before {
   content: ""; position: absolute; left: -16px; top: 0.3em; width: 3px; height: 1.05em; border-radius: 2px; background: var(--c2);
@@ -381,7 +384,7 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 .looks button:hover { color: var(--ink); }
 
 /* -------------------------------------------------------------------- tree */
-.tree .tr { display: grid; grid-template-columns: 4ch 14ch 1fr; }
+.tree .tr { display: grid; grid-template-columns: 4ch 14ch 1fr; margin-bottom: 0.35em; }
 .tree code, .tree kbd { color: var(--c3); }
 
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em 3ch; margin-top: 0.6em; max-width: 1100px; }
@@ -425,6 +428,8 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 
 /* ------------------------------------------------------ glow: the markdown */
 .md { max-width: 104ch; }
+/* prose wraps at 80 columns, as a terminal's text would; tables and bars keep their width */
+.out > p, .md p, .md li, .tree .tr > :last-child, .kvs > :nth-child(2n) { max-width: 80ch; }
 .md h1 {
   display: inline-block; margin: 0.4em 0 0.8em; padding: 0 1ch; font-size: 1em; font-weight: 700;
   background: var(--accent); color: var(--on-accent);

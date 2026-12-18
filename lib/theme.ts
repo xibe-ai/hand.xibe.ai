@@ -41,8 +41,10 @@ export function schemeVars(s: Scheme): Record<string, string> {
     "--paper": `#${paper}`,
     "--paper-rgb": rgb(paper).join(", "),
     "--ink": `#${ink}`,
-    "--dim": `#${mix(ink, paper, 0.38)}`,
-    "--faint": `#${mix(ink, paper, 0.6)}`,
+    // secondary text: ink pulled toward the paper, but never so far it's hard
+    // to read on glass (a terminal's "dim" is still meant to be read)
+    "--dim": `#${mix(ink, paper, 0.26)}`,
+    "--faint": `#${mix(ink, paper, 0.45)}`,
     "--rule": `#${mix(paper, ink, 0.14)}`,
     "--raise": `#${mix(paper, ink, 0.07)}`,
     "--cur": `#${cursor}`,
@@ -114,6 +116,8 @@ export function restore(def: Scheme) {
     const j = JSON.parse(localStorage.getItem(KEY) || "null");
     state.scheme = j?.scheme ?? def;
     state.look = LOOKS.some((l) => l.name === j?.look) ? j.look : DEFAULT_LOOK;
+    // BOOT painted what was saved; repaint with today's mapping and re-save
+    if (j?.scheme) { put({ ...schemeVars(state.scheme!), ...lookVars(state.look) }); save(); }
   } catch {
     state.scheme = def;
   }
