@@ -83,7 +83,9 @@ say("bench", bench.rows.length, "workloads,", bench.terminals.length, "terminals
 // ---- colour schemes ----------------------------------------------------------
 {
   const src = read("include/hand/config/schemes_gen.hpp");
-  const re = /\{"((?:[^"\\]|\\.)*)", (true|false), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}),\s*\{([^}]*)\}\}/g;
+  // {name, light, paper, ink, cursor, selection, accent, {16 ansi}, cursor_text, selection_fg}
+  // (the last two since hand 12c43e6: a colour or kUnset; optional here so older trees still parse)
+  const re = /\{"((?:[^"\\]|\\.)*)", (true|false), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}), (0x[0-9A-F]{6}),\s*\{([^}]*)\}(?:,\s*(?:0x[0-9A-F]{6}|kUnset),\s*(?:0x[0-9A-F]{6}|kUnset))?\}/g;
   const hex = (h) => h.slice(2).toLowerCase();
   const all = [];
   for (const m of src.matchAll(re)) {

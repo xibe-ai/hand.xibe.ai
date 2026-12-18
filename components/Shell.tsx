@@ -9,6 +9,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { track } from "@/components/Analytics";
 import { EFFECTS, emit, getEffect, onEffect, setEffect, type Effect } from "@/lib/fx";
 import type { Scheme } from "@/lib/site";
 import { findScheme, LOOKS, loadSchemes, resetSession, setLook, setScheme, subscribe, type LookName } from "@/lib/theme";
@@ -139,6 +140,7 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
     const [c0, ...args] = text.split(/\s+/);
     const arg = args.join(" ");
     const c = c0.toLowerCase();
+    if (c) track("shell-command", { cmd: c.slice(0, 32) });   // what visitors type into the page's shell
     switch (c) {
       case "": return null;
       case "help": case "man": case "?": return <Help />;

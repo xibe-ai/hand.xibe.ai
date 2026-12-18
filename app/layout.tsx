@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./site.css";
+import { Analytics, UMAMI_ID, UMAMI_SRC } from "@/components/Analytics";
 import { Tabs, TopBar } from "@/components/Chrome";
 import { Fx } from "@/components/Fx";
 import { Hints } from "@/components/Hints";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: DEFAULTS }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <noscript><style dangerouslySetInnerHTML={{ __html: NOSCRIPT }} /></noscript>
+        <script defer src={UMAMI_SRC} data-website-id={UMAMI_ID} />
       </head>
       <body>
         <div className="desk" aria-hidden="true">
@@ -94,6 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Hints />
         <Fx />
         <TypeOnView />
+        <Analytics />
       </body>
     </html>
   );
