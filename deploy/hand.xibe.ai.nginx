@@ -1,0 +1,70 @@
+# hand.xibe.ai: the hand website, a folder of static files built by Next.js
+# (output: export). Installed by deploy/deploy.sh.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name hand.xibe.ai;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name hand.xibe.ai;
+
+    # The *.xibe.ai wildcard certificate (certbot cert-name "xibe.ai").
+    ssl_certificate     /etc/letsencrypt/live/xibe.ai/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/xibe.ai/privkey.pem;
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:HandXibeSSL:10m;
+    ssl_session_tickets off;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    root /var/www/hand.xibe.ai;
+    index index.html;
+    access_log /var/log/nginx/hand.xibe.ai.access.log;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()" always;
+    add_header X-Frame-Options SAMEORIGIN always;
+
+    # deploy.sh writes foo.gz beside every text file; nginx sends it as is.
+    gzip_static on;
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 6;
+    gzip_types text/css application/javascript application/json application/manifest+json image/svg+xml text/plain text/xml application/xml;
+
+    # (Cache lifetimes use `expires`, not add_header: a location that sets any
+    # add_header stops inheriting the security headers above.)
+    location ~ ^/(robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest|schemes\.json)$ {
+        expires 1h;
+        try_files $uri =404;
+    }
+    # Next names its bundles by content: they can live a year.
+    location /_next/static/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+    # The film and screenshots keep their names across releases; pages ask
+    # for them with ?v=<hash>, so a day is plenty.
+    location /media/ {
+        expires 1d;
+        try_files $uri =404;
+    }
+    location / {
+        expires -1;
+        try_files $uri $uri/ $uri.html =404;
+    }
+    error_page 404 /404.html;
+}

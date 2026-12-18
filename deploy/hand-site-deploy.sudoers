@@ -1,0 +1,11 @@
+# /etc/sudoers.d/hand-site-deploy  (mode 0440; check with: sudo visudo -cf ...)
+# The only privileged steps deploy.sh takes, with no password, so the webhook
+# and the timer can deploy headless.
+ayush ALL=(root) NOPASSWD: /usr/bin/mkdir -p /var/www/hand.xibe.ai
+ayush ALL=(root) NOPASSWD: /usr/bin/rsync -a --delete /home/ayush/.cache/hand-site/repo/out/ /var/www/hand.xibe.ai/
+ayush ALL=(root) NOPASSWD: /usr/bin/chown -R http\:http /var/www/hand.xibe.ai
+ayush ALL=(root) NOPASSWD: /usr/bin/cmp -s /home/ayush/.cache/hand-site/repo/deploy/hand.xibe.ai.nginx /etc/nginx/sites-available/hand.xibe.ai
+ayush ALL=(root) NOPASSWD: /usr/bin/cp /home/ayush/.cache/hand-site/repo/deploy/hand.xibe.ai.nginx /etc/nginx/sites-available/hand.xibe.ai
+ayush ALL=(root) NOPASSWD: /usr/bin/ln -sf /etc/nginx/sites-available/hand.xibe.ai /etc/nginx/sites-enabled/hand.xibe.ai
+ayush ALL=(root) NOPASSWD: /usr/bin/nginx -t
+ayush ALL=(root) NOPASSWD: /usr/bin/systemctl reload nginx

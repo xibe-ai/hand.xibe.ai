@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+*.log
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# made by scripts/prepare.mjs from the repo (docs/, include/, res/) on every build
+lib/generated/
+public/media/
+public/schemes.json
+app/icon.png
+app/apple-icon.png
+.cache/

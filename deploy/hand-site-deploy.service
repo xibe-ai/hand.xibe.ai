@@ -1,0 +1,7 @@
+[Unit]
+Description=hand.xibe.ai autodeploy (backstop: pull, rebuild if anything moved)
+
+[Service]
+Type=oneshot
+User=ayush
+ExecStart=/usr/bin/bash /home/ayush/.cache/hand-site/repo/deploy/autodeploy.sh
