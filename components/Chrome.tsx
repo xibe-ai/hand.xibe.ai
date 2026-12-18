@@ -75,7 +75,7 @@ export function TopBar({ def, tag }: { def: Scheme; tag: string }) {
     <header className="top">
       <span ref={probe} className="probe" aria-hidden="true">0123456789</span>
       <Link href="/" className="top-app">
-        <img src="/wordmark.svg" alt="hand" height={11} />
+        <img src="/hand.svg" alt="hand" height={11} />
       </Link>
       <span className="top-title" title="the window title, set by the command in view">
         hand — {title}
