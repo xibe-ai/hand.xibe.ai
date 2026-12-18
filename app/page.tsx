@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Block, Run } from "@/components/Block";
 import { Copy } from "@/components/Copy";
 import { Get } from "@/components/Get";
+import { LastLogin } from "@/components/LastLogin";
 import { Race } from "@/components/Race";
 import { Schemes } from "@/components/Schemes";
 import { bench, benchFacts, fmtSize, iconArt, media, release, schemes, site, word, type Scheme } from "@/lib/site";
@@ -90,14 +91,14 @@ function BenchTable() {
 const FEATURES: [string, React.ReactNode][] = [
   ["glass", "translucent, blurred behind, lit at the rim; four looks or your own"],
   ["type", "sharp at any size, real ligatures, Nerd Font icons, a picker of every monospace face you have"],
-  ["cursor", "glides from cell to cell and leaves a soft trail; ripples, pixie dust or fireworks as you type, if that's your thing"],
+  ["cursor", <>glides from cell to cell, leaves a soft trail; ripples, pixie dust or fireworks as you type <Run c="effect fireworks">try it</Run></>],
   ["motion", "tabs slide in, panes open from the edge, new output fades up; all eased, all optional"],
   ["floods", <><code>cat</code> a huge file of anything, CJK included, and keys still land at once</>],
   ["gpu", "every frame the display shows, drawn on the GPU (Metal on macOS)"],
   ["scrolling", "1:1 with the trackpad, coasting out like the system's own, through scrollback of any length"],
   ["panes", "tabs and splits; the panes you're not in dim, and any pane can zoom to fill the tab"],
-  ["minimap", "your whole history at the edge; while a build runs, its newest lines stay in view"],
-  ["hints", "every URL, path and git hash on screen gets a label: type it to open or copy"],
+  ["minimap", <>your whole history at the edge; a running build&apos;s newest lines stay in view <span className="faint mm-note">(see right →)</span></>],
+  ["hints", <>every URL, path and git hash on screen gets a label: type it to open or copy <Run c="hints">try it</Run></>],
   ["shell", "every prompt marked in the gutter, failed ones red; jump prompt to prompt, copy a whole output in one key"],
   ["paste-guard", <>a risky paste (<code>sudo</code>, <code>rm -rf</code>, <code>curl | sh</code>, control characters) shows you every line first, flagged</>],
   ["find", "search the scrollback or walk it with vim keys; select and a chip offers copy, find or open"],
@@ -164,6 +165,7 @@ export default function Home() {
   return (
     <>
       {/* -------------------------------------------------------- first screen */}
+      <LastLogin />
       <Block id="top" cmd="cat README.md | head -3" title="README.md" now delay={250}>
         <h1 className="dh">A terminal, and only a terminal.</h1>
         <p className="strap">

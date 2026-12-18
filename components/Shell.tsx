@@ -3,14 +3,37 @@
 // The prompt at the end of the session. It's a real (small) shell: type, Tab
 // completes, ↑ ↓ walk the history, Ctrl+L / `clear` clears the screen. Any
 // key typed anywhere on the page lands here, as it would in a terminal, and
-// anything marked data-run on the page runs when clicked.
+// anything marked data-run on the page runs when clicked. The cursor is
+// hand's: a block that glides to its cell (the glide's own constant) and sets
+// off the effect you picked as you type.
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { EFFECTS, emit, getEffect, onEffect, setEffect, type Effect } from "@/lib/fx";
 import type { Scheme } from "@/lib/site";
 import { findScheme, LOOKS, loadSchemes, resetSession, setLook, setScheme, subscribe, type LookName } from "@/lib/theme";
 
-type Entry = { cmd: string; out: React.ReactNode };
+type Fail = { fail: React.ReactNode; code?: number };
+type Entry = { cmd: string; out: React.ReactNode; code: number; at: string };
+const fail = (node: React.ReactNode, code = 1): Fail => ({ fail: node, code });
+const isFail = (x: unknown): x is Fail => !!x && typeof x === "object" && "fail" in (x as object);
+const now = () => new Date().toLocaleTimeString([], { hour12: false });
+
+const cow = (say: string) => {
+  const t = say || "moo. try: colo random";
+  const line = "─".repeat(t.length + 2);
+  return `╭${line}╮\n│ ${t} │\n╰${line}╯\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||`;
+};
+const TRAIN = `      ====        ________                ___________
+  _D _|  |_______/        \\__I_I_____===__|_________|
+   |(_)---  |   H\\________/ |   |        =|___ ___|   hand.xibe.ai express
+   /     |  |   H  |  |     |   |         ||_| |_||
+  |      |  |   H  |__--------------------| [___] |
+  | ________|___H__/__|_____/[][]~\\_______|       |
+  |/ |   |-----------I_____I [][] []  D   |=======|__
+__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__
+ |/-=|___|=    ||    ||    ||    |_____/~\\___/
+  \\_/      \\O=====O=====O=====O_/      \\_/`;
 
 const FILES = ["README.md", "hand.vibe", "benchmarks.md", "screenshots/", "features/", "changelog/"];
 const DIRS: Record<string, string> = { "~": "/", "~/hand": "/", "/": "/", "..": "/", benchmarks: "/benchmarks/", vtebench: "/benchmarks/", changelog: "/releases/", releases: "/releases/" };
@@ -23,12 +46,16 @@ const JUMPS: Record<string, string> = {
 const COMMANDS = [
   "help", "clear", "reset", "colo", "look", "ls", "cat", "cd", "pwd", "whoami", "uname", "date", "echo", "history",
   "handfetch", "vtebench", "fzf", "tree", "kitten", "mpv", "gh", "download", "benchmarks", "changelog", "curl", "version", "exit",
+  "effect", "hints", "minimap", "cowsay", "sl",
 ];
 
 const Help = () => (
   <div className="cols">
     <span className="f2">colo</span><span>{"{name|random|default}"} <span className="faint">wear any of hand&apos;s 913 schemes; Tab completes</span></span>
     <span className="f2">look</span><span>{"{solid|glass|frosted|clear}"} <span className="faint">the window, with hand&apos;s numbers</span></span>
+    <span className="f2">effect</span><span>{"{" + EFFECTS.join("|") + "}"} <span className="faint">a show at the cursor as you type</span></span>
+    <span className="f2">hints</span><span>or <kbd>ctrl+shift+space</kbd> <span className="faint">label every link; type one to open it</span></span>
+    <span className="f2">minimap</span><span className="faint">the page at the window&apos;s edge, on or off</span>
     <span className="f2">handfetch</span><span className="faint">about hand</span>
     <span className="f2">vtebench</span><span className="faint">the numbers</span>
     <span className="f2">fzf</span><span className="faint">browse the schemes</span>
@@ -38,6 +65,7 @@ const Help = () => (
     <span className="f2">ls cat pwd date</span><span className="faint">the usual</span>
     <span className="f2">curl</span><span className="faint">this page, for your terminal</span>
     <span className="f2">clear</span><span className="faint">or Ctrl+L; reset brings it back</span>
+    <span className="f2">exit</span><span className="faint">close the window (it opens again)</span>
   </div>
 );
 
@@ -46,13 +74,50 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
   const [line, setLine] = useState("");
   const [menu, setMenu] = useState<{ base: string; items: string[] } | null>(null);
   const [cur, setCur] = useState<{ scheme: Scheme | null; look: LookName }>({ scheme: def, look: "glass" });
+  const [fx, setFx] = useState<Effect>(getEffect());
+  const [focus, setFocus] = useState(false);
   const hist = useRef<string[]>([]);
   const at = useRef(-1);
   const input = useRef<HTMLInputElement>(null);
+  const caret = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const typed = useRef(false);
+  const glide = useRef({ x: 0, to: 0, t: 0, raf: 0, idle: 0 as unknown as ReturnType<typeof setTimeout> });
   const router = useRouter();
 
   useEffect(() => subscribe((s) => setCur({ scheme: s.scheme, look: s.look })), []);
+  useEffect(() => onEffect(setFx), []);
+
+  // hand's glide: x += (to - x) * (1 - e^(-26 dt)), in cells
+  const place = useCallback((show: boolean, enter = false) => {
+    const el = input.current, c = caret.current;
+    if (!el || !c) return;
+    const cw = c.offsetWidth || 8;
+    const to = (el.selectionStart ?? el.value.length) - el.scrollLeft / cw;
+    const g = glide.current;
+    g.to = to;
+    c.classList.remove("blink");
+    clearTimeout(g.idle);
+    g.idle = setTimeout(() => c.classList.add("blink"), 530);
+    if (!g.raf) {
+      g.t = performance.now();
+      const tick = (t: number) => {
+        const dt = Math.min(0.05, (t - g.t) / 1000);
+        g.t = t;
+        g.x += (g.to - g.x) * (1 - Math.exp(-dt * 26));
+        if (Math.abs(g.to - g.x) < 0.01) g.x = g.to;
+        c.style.transform = `translateX(${g.x * 100}%)`;
+        g.raf = g.x === g.to ? 0 : requestAnimationFrame(tick);
+      };
+      g.raf = requestAnimationFrame(tick);
+    }
+    if (show) {
+      const r = el.getBoundingClientRect();
+      emit(r.left + (to + 0.5) * cw, r.top + r.height / 2, cw, r.height, enter);
+    }
+  }, []);
+
+  useLayoutEffect(() => { place(typed.current); typed.current = false; }, [line, place]);
 
   const jump = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -61,7 +126,7 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
     return true;
   }, [router]);
 
-  const exec = useCallback(async (raw: string): Promise<React.ReactNode> => {
+  const exec = useCallback(async (raw: string): Promise<React.ReactNode | Fail> => {
     const text = raw.trim();
     const [c0, ...args] = text.split(/\s+/);
     const arg = args.join(" ");
@@ -71,12 +136,22 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       case "help": case "man": case "?": return <Help />;
       case "clear": document.querySelector(".screen")?.classList.add("cleared"); setLog([]); return undefined;
       case "reset": document.querySelector(".screen")?.classList.remove("cleared"); setLog([]); return undefined;
+      case "effect": case "fx": {
+        const e = EFFECTS.find((x) => arg && x.startsWith(arg.toLowerCase()));
+        if (!e) return arg ? fail(<span className="f1">effect: no effect &apos;{arg}&apos;: {EFFECTS.join(" · ")}</span>) : <span>{EFFECTS.map((x) => <span key={x} className={x === fx ? "f2 b" : "faint"}>{x}  </span>)}</span>;
+        setEffect(e);
+        return <span className="faint">{e === "none" ? "no show" : e === "fireworks" ? "fireworks: sparks as you type, the show on Enter" : `${e}: now type something`}</span>;
+      }
+      case "hints": dispatchEvent(new Event("hand:hints")); return null;
+      case "minimap": dispatchEvent(new Event("hand:minimap")); return null;
+      case "cowsay": return <pre className="art-pre">{cow(arg)}</pre>;
+      case "sl": return <div className="sl" aria-label="a steam locomotive"><pre>{TRAIN}</pre></div>;
       case "colo": case "colorscheme": case "theme": {
         if (!arg) return <span>{cur.scheme?.[0]} <span className="faint">· colo {"{name}"}, Tab completes 913 of them</span></span>;
         if (arg === "default") { resetSession(def); return <span className="faint">back to {def[0]}, hand&apos;s default</span>; }
         const all = await loadSchemes().catch(() => [] as Scheme[]);
         const s = arg === "random" ? all[Math.floor(Math.random() * all.length)] : findScheme(all, arg);
-        if (!s) return <span className="f1">colo: no scheme matches &apos;{arg}&apos;</span>;
+        if (!s) return fail(<span className="f1">colo: no scheme matches &apos;{arg}&apos;</span>);
         setScheme(s);
         return <span>{s[0]}{s[1] ? <span className="faint"> (light)</span> : null}</span>;
       }
@@ -92,11 +167,11 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
         if (/readme/i.test(arg)) { jump("top"); return <span className="faint">↑ at the top</span>; }
         if (/vibe/.test(arg)) { jump("config"); return null; }
         if (/bench/.test(arg)) { router.push("/benchmarks/"); return null; }
-        return <span className="f1">cat: {arg}: No such file or directory</span>;
+        return fail(<span className="f1">cat: {arg}: No such file or directory</span>);
       }
       case "cd": {
         const to = DIRS[(arg || "~").replace(/\/$/, "")];
-        if (!to) return <span className="f1">cd: no such file or directory: {arg}</span>;
+        if (!to) return fail(<span className="f1">cd: no such file or directory: {arg}</span>);
         router.push(to);
         return null;
       }
@@ -112,23 +187,26 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       case "curl": case "wget":
         try { await navigator.clipboard.writeText("curl hand.xibe.ai"); } catch {}
         return <span>in a terminal: <span className="f2">curl hand.xibe.ai</span> <span className="faint">(copied)</span></span>;
-      case "sudo": return <span className="f1">guest is not in the sudoers file. This incident will be reported.</span>;
-      case "rm": return <span className="f3">hand would have shown you that paste first, flagged. (Also: this is a web page.)</span>;
-      case "exit": case "logout": case ":q": case ":wq": case "q": return <span className="faint">[process exited 0]: just kidding, close the tab with Ctrl+W</span>;
+      case "sudo": return fail(<span className="f1">guest is not in the sudoers file. This incident will be reported.</span>);
+      case "rm": return fail(<span className="f3">hand would have shown you that paste first, flagged. (Also: this is a web page.)</span>);
+      case "exit": case "logout": case ":q": case ":wq": case "q":
+        dispatchEvent(new CustomEvent("hand:win", { detail: "close" }));
+        return <span className="faint">[process exited 0]</span>;
       case "vim": case "nvim": case "emacs": case "nano": case "htop": case "btop":
         return <span>{c}: not on this web page, but it runs beautifully in hand. <button className="run" data-run="gh">gh</button></span>;
     }
     if (JUMPS[c]) { jump(JUMPS[c]); return null; }
-    return <span className="f1">hand.xibe.ai: command not found: {c0}</span>;
-  }, [cur, def, jump, router, version, date]);
+    return fail(<span className="f1">hand.xibe.ai: command not found: {c0}</span>, 127);
+  }, [cur, def, fx, jump, router, version, date]);
 
   const run = useCallback(async (text: string) => {
     if (text.trim()) hist.current = [text, ...hist.current.filter((h) => h !== text)].slice(0, 100);
     at.current = -1;
     setLine("");
     setMenu(null);
-    const out = await exec(text);
-    if (out !== undefined) setLog((l) => [...l, { cmd: text, out }].slice(-40));
+    const r = await exec(text);
+    const entry = isFail(r) ? { cmd: text, out: r.fail, code: r.code ?? 1, at: now() } : r === undefined ? null : { cmd: text, out: r, code: 0, at: now() };
+    if (entry) setLog((l) => [...l, entry].slice(-40));
     requestAnimationFrame(() => box.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
   }, [exec]);
 
@@ -177,7 +255,7 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
   };
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") { e.preventDefault(); void run(line); }
+    if (e.key === "Enter") { e.preventDefault(); place(true, true); void run(line); }
     else if (e.key === "Tab") { e.preventDefault(); void complete(); }
     else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
@@ -185,28 +263,34 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       at.current = Math.max(-1, Math.min(h.length - 1, at.current + (e.key === "ArrowUp" ? 1 : -1)));
       setLine(at.current < 0 ? "" : h[at.current]);
     } else if (e.key === "Escape") { setMenu(null); input.current?.blur(); }
-    else if (e.key === "c" && e.ctrlKey) { e.preventDefault(); setLog((l) => [...l, { cmd: line + "^C", out: null }]); setLine(""); }
+    else if (e.key === "c" && e.ctrlKey) { e.preventDefault(); setLog((l) => [...l, { cmd: line + "^C", out: null, code: 130, at: now() }]); setLine(""); }
   };
 
   return (
     <div className="shell" ref={box}>
       {log.map((e, i) => (
-        <section key={i} className="blk go instant">
+        <section key={i} className={`blk go instant${e.code ? " err" : ""}`}>
           <div className="ps1">
             <span className="p-cwd">~/hand</span><span className="p-git"> main</span><span className="p-arrow"> ❯ </span>
             <span className="cmd">{e.cmd}</span>
+            <span className="rp" aria-hidden="true">{e.code ? <span className="f1">✗ {e.code}</span> : <span className="f2">✓</span>} {e.at}</span>
           </div>
           {e.out !== null && <div className="out">{e.out}</div>}
         </section>
       ))}
-      <label className="blk live">
+      <label className={`blk live${focus ? " focus" : ""}`}>
         <span className="ps1">
           <span className="p-cwd">~/hand</span><span className="p-git"> main</span><span className="p-arrow"> ❯ </span>
         </span>
+        <span className="field">
+        <span ref={caret} className="caret blink" aria-hidden="true" />
         <input
           ref={input}
           value={line}
-          onChange={(e) => { setLine(e.target.value); setMenu(null); at.current = -1; }}
+          onChange={(e) => { typed.current = true; setLine(e.target.value); setMenu(null); at.current = -1; }}
+          onSelect={() => place(false)}
+          onFocus={() => { setFocus(true); place(false); }}
+          onBlur={() => setFocus(false)}
           onKeyDown={onKey}
           spellCheck={false}
           autoCapitalize="off"
@@ -215,6 +299,7 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
           aria-label="type a command: help lists them"
           placeholder="type help, or just start typing"
         />
+        </span>
       </label>
       {menu && (
         <div className="menu">

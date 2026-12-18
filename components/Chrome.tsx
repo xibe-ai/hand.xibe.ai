@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Scheme } from "@/lib/site";
 import { LOOKS, restore, setLook, subscribe } from "@/lib/theme";
+import { TabsFill, WinButtons } from "./Window";
 
 export function TopBar({ def, tag }: { def: Scheme; tag: string }) {
   const [scheme, setS] = useState<Scheme>(def);
@@ -112,8 +113,8 @@ export function Tabs() {
           <span className="tab-n">{i + 1}</span> {label}
         </Link>
       ))}
-      <span className="tabs-fill" />
-      <span className="ctl" aria-hidden="true"><i>–</i><i>□</i><i>×</i></span>
+      <TabsFill />
+      <WinButtons />
     </nav>
   );
 }

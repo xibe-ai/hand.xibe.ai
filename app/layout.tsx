@@ -2,8 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import "./site.css";
 import { Tabs, TopBar } from "@/components/Chrome";
+import { Fx } from "@/components/Fx";
+import { Hints } from "@/components/Hints";
+import { Minimap } from "@/components/Minimap";
 import { Shell } from "@/components/Shell";
 import { TypeOnView } from "@/components/TypeOnView";
+import { WinState } from "@/components/Window";
 import { release, schemes, site, type Scheme } from "@/lib/site";
 import { BOOT, cssVars, DEFAULT_LOOK, DEFAULT_SCHEME, lookVars, schemeVars } from "@/lib/theme";
 
@@ -80,11 +84,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
             <Shell def={def} version={release.version} date={release.date ?? ""} />
           </main>
+          <Minimap />
         </div>
         <p className="desk-note">
           hand {release.version} · MIT · <a href={site.github}>github.com/1ay1/hand</a> · this page is a hand window
           drawn in HTML; in a real terminal, <span className="f2">curl hand.xibe.ai</span>
         </p>
+        <WinState />
+        <Hints />
+        <Fx />
         <TypeOnView />
       </body>
     </html>

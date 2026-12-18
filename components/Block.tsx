@@ -29,6 +29,8 @@ export function Block({
             <span key={i} className="c" style={{ "--i": i } as React.CSSProperties}>{c}</span>
           ))}
         </span>
+        {/* zsh's RPROMPT: the exit status and when it ran (TypeOnView stamps it) */}
+        <span className="rp" aria-hidden="true"><span className="f2">✓</span> <span className="rp-t" /></span>
       </div>
       {children !== undefined && <div className="out">{children}</div>}
     </section>
