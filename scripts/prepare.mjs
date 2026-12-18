@@ -29,7 +29,7 @@ const CACHE = path.join(SITE, ".cache");
 for (const d of [GEN, path.join(GEN, "docs"), MEDIA, CACHE, path.join(SITE, "app")]) fs.mkdirSync(d, { recursive: true });
 const say = (...a) => console.log("prepare:", ...a);
 
-const NEEDED = ["CMakeLists.txt", "docs", "include/hand/config/schemes_gen.hpp", "res/linux/hand.png"];
+const NEEDED = ["CMakeLists.txt", "docs", "include/hand/config/schemes_gen.hpp", "res/linux/hand.png", "res/wordmark.svg"];
 function handRepo() {
   if (process.env.HAND_REPO) return path.resolve(process.env.HAND_REPO);
   const dir = path.join(CACHE, "hand");
@@ -38,8 +38,8 @@ function handRepo() {
     say("cloning 1ay1/hand (sparse)");
     execFileSync("git", ["clone", "--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout",
       process.env.HAND_REMOTE || "https://github.com/1ay1/hand.git", dir], { stdio: "inherit" });
-    git("sparse-checkout", "set", "--no-cone", ...NEEDED.map((p) => "/" + p));
   }
+  git("sparse-checkout", "set", "--no-cone", ...NEEDED.map((p) => "/" + p));   // every time: a clone made before a path was needed gets it
   git("fetch", "--quiet", "--depth", "1", "--tags", "--force", "origin", "main");
   git("reset", "--quiet", "--hard", "FETCH_HEAD");
   return dir;
