@@ -170,9 +170,9 @@ export default function Home() {
   return (
     <>
       {/* -------------------------------------------------------- first screen */}
+      <img className="wm" src="/logo.svg" alt="hand" height={56} />
       <LastLogin />
       <Block id="top" cmd="cat README.md | head -3" title="README.md" now delay={80}>
-        <img className="wm" src="/logo.svg" alt="hand" height={44} />
         <h1 className="dh">A terminal, and only a terminal.</h1>
         <p className="strap">
           Probably the most beautiful in the world. <b className="acc">Definitely the fastest.</b>

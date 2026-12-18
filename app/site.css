@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
 .top a:hover { color: #fff; }
 .top-app { display: flex; align-items: center; gap: 8px; }
 .top-app img { display: block; image-rendering: pixelated; }
-.wm { display: block; height: 44px; width: auto; margin: 4px 0 14px; image-rendering: pixelated; }
+.wm { display: block; height: 56px; width: auto; margin: 8px 0 18px; image-rendering: pixelated; }
 .top-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #9aa2ab; text-align: center; }
 .top-right { display: flex; align-items: stretch; height: 100%; }
 .top-seg {

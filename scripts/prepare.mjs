@@ -143,25 +143,34 @@ copy(path.join(REPO, "res", "wordmark.svg"), path.join(SITE, "public", "logo.svg
 for (const f of ["icon.png", "apple-icon.png"]) copy(path.join(REPO, "res", "linux", "hand.png"), path.join(SITE, "app", f));
 write("media.json", media);
 
-// ---- the icon as half blocks, for handfetch (chafa-style: ▀ = top pixel in
-// the foreground colour, bottom pixel in the background) -----------------------
+// ---- the icon as half blocks, for handfetch (▀ = top pixel in the foreground
+// colour, bottom pixel in the background). Drawn on a pixel grid, not scaled
+// down from the PNG: each of the icon's pixels (tools/logo.py's 6x8 h and
+// underscore cursor on the dark tile) is a 2x2 block, so every edge is sharp.
 {
-  const N = 30;
-  let art = null;
-  if (have("ffmpeg")) {
-    const raw = execFileSync("ffmpeg", ["-v", "error", "-i", path.join(REPO, "res", "linux", "hand.png"),
-      "-vf", `scale=${N}:${N}:flags=area`, "-f", "rawvideo", "-pix_fmt", "rgba", "-"]);
-    const px = (x, y) => {
-      const o = (y * N + x) * 4;
-      return raw[o + 3] < 96 ? null : [raw[o], raw[o + 1], raw[o + 2]].map((v) => v.toString(16).padStart(2, "0")).join("");
-    };
-    art = [];
-    for (let y = 0; y < N; y += 2) {
-      const row = [];
-      for (let x = 0; x < N; x++) row.push([px(x, y), px(x, y + 1)]);
-      art.push(row);
-    }
-  }
+  const W = 30, H = 30, S = 2;
+  const H_ROWS = ["XX....", "XX....", "XX....", "XXXXXX", "XX..XX", "XX..XX", "XX..XX", "XX..XX"];
+  const lit = new Map();   // "x,y" -> "teal" | "blue"
+  const gx = Math.floor((W - 11 * S) / 2), gy = Math.floor((H - 8 * S) / 2);
+  const put = (fx, fy, kind) => { for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) lit.set(`${gx + fx * S + dx},${gy + fy * S + dy}`, kind); };
+  H_ROWS.forEach((r, y) => [...r].forEach((c, x) => { if (c === "X") put(x, y, "teal"); }));
+  for (let x = 7; x < 11; x++) put(x, 7, "blue");
+  const TEAL = [0x74, 0xe6, 0xd2], BLUE = [0x3f, 0x9e, 0xdb], TILE = "151a21", EDGE = "222932";
+  const hex = (c) => c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const R = 5;   // the tile's corner, in pixels
+  const inside = (x, y) => {
+    const cx = x < R ? R - 0.5 : x >= W - R ? W - R - 0.5 : x, cy = y < R ? R - 0.5 : y >= H - R ? H - R - 0.5 : y;
+    return Math.hypot(x - cx, y - cy) <= R;
+  };
+  const px = (x, y) => {
+    if (!inside(x, y)) return null;
+    const k = lit.get(`${x},${y}`);
+    if (k === "blue") return hex(BLUE);
+    if (k === "teal") { const t = Math.min(1, Math.max(0, (x + y - 8) / 42)); return hex(TEAL.map((v, i) => v + (BLUE[i] - v) * t)); }
+    return x === 0 || y === 0 || x === W - 1 || y === H - 1 || !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1) ? EDGE : TILE;
+  };
+  const art = [];
+  for (let y = 0; y < H; y += 2) art.push(Array.from({ length: W }, (_, x) => [px(x, y), px(x, y + 1)]));
   write("icon-art.json", { art });
 }
 
