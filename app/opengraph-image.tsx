@@ -12,7 +12,7 @@ export const alt = `hand: ${site.tagline} ${site.strap}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const wordmark = `data:image/svg+xml;base64,${fs.readFileSync(path.join(process.cwd(), "public", "hand.svg")).toString("base64")}`;
+const wordmark = `data:image/svg+xml;base64,${fs.readFileSync(path.join(process.cwd(), "public", "logo.svg")).toString("base64")}`;
 const font = (f: string) => fs.readFileSync(path.join(process.cwd(), "assets", "fonts", f));
 
 export default function OpengraphImage() {

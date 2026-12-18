@@ -9,7 +9,7 @@ tsconfig.tsbuildinfo
 lib/generated/
 public/media/
 public/schemes.json
-public/hand.svg
+public/logo.svg
 public/t/
 app/icon.png
 app/apple-icon.png
