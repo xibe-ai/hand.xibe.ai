@@ -21,7 +21,7 @@ rm -rf out
 npm run build   # scripts/prepare.mjs pulls hand's docs, schemes and release, then next build
 
 # nginx serves foo.html.gz to clients that take gzip (gzip_static): squeeze once here
-find out -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.txt' -o -name '*.xml' -o -name '*.webmanifest' \) \
+find out -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.txt' -o -name '*.xml' -o -name '*.webmanifest' -o -name '*.ansi' \) \
   -size +1k -exec gzip -9 -k -f {} +
 
 echo "==> publish to $WEBROOT"

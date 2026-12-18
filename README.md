@@ -23,6 +23,21 @@ build (`scripts/prepare.mjs`), so it can't go stale:
 The hand repo is a sparse, shallow clone in `.cache/hand`, refreshed each
 build, or your own checkout with `HAND_REPO=~/Projects/hand`.
 
+## For the terminal crowd
+
+- `curl hand.xibe.ai` (also `/benchmarks`, `/releases`) prints the page as
+  24-bit ANSI text. `scripts/terminal.mjs` writes it to `public/t/` from the
+  same data; nginx serves it to curl, wget, HTTPie and friends, over http
+  too, so a bare `curl hand.xibe.ai` works.
+- The page is a vim buffer (`components/Vim.tsx`): a modeline, `j k d u gg G`,
+  `?` for help and a `:` command line with tab completion and history.
+  `:colo {name}` completes over all of hand's schemes.
+- Pick a scheme (in the window or with `:colo`) and the whole page wears it:
+  accents, the colour field, the paper (`lib/theme.ts`). It's remembered, and
+  an inline script puts it back before first paint.
+- The vtebench bars are a race: each terminal runs at 1/its geometric mean
+  and the race stops when hand crosses the line (`components/Race.tsx`).
+
 ## Develop
 
 ```sh

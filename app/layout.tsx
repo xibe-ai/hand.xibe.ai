@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./site.css";
 import { SiteFooter, SiteNav } from "@/components/Chrome";
-import { site } from "@/lib/site";
+import { Vim } from "@/components/Vim";
+import { release, site } from "@/lib/site";
+import { THEME_BOOT } from "@/lib/theme";
 
 const sans = Inter({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 const mono = JetBrains_Mono({
@@ -50,7 +52,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: THEME_BOOT may put a saved scheme's colours on
+    // <html> before React arrives.
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
         <div className="backdrop" aria-hidden="true">
           <span className="b1" />
@@ -61,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteNav />
         {children}
         <SiteFooter />
+        <Vim version={release.version} date={release.date ?? ""} />
       </body>
     </html>
   );

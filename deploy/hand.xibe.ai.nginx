@@ -1,14 +1,36 @@
 # hand.xibe.ai: the hand website, a folder of static files built by Next.js
 # (output: export). Installed by deploy/deploy.sh.
+
+# The terminal edition: curl, wget, HTTPie and friends get each page as ANSI
+# text from /t/<path>/index.ansi (scripts/terminal.mjs), over http or https,
+# so a bare `curl hand.xibe.ai` works. Browsers never match. Cloudflare
+# doesn't cache extensionless pages, so the edge never mixes the two.
+map $http_user_agent $hand_term {
+    default                                                              0;
+    "~*^(curl|wget|httpie|xh|fetch|aria2|libfetch|lynx|w3m|links)\b"     1;
+}
+
 server {
     listen 80;
     listen [::]:80;
     server_name hand.xibe.ai;
+    root /var/www/hand.xibe.ai;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
     }
+    location /t/ {
+        types { }
+        default_type "text/plain; charset=utf-8";
+        expires -1;
+        error_page 404 /t/404/index.ansi;
+        try_files $uri =404;
+    }
     location / {
+        if ($hand_term) {
+            rewrite ^/?$ /t/index.ansi last;
+            rewrite ^/(.*?)/?$ /t/$1/index.ansi last;
+        }
         return 301 https://$host$request_uri;
     }
 }
@@ -37,6 +59,8 @@ server {
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()" always;
     add_header X-Frame-Options SAMEORIGIN always;
+    # one cache entry per audience, so nothing ever serves ANSI to a browser
+    add_header Vary "User-Agent" always;
 
     # deploy.sh writes foo.gz beside every text file; nginx sends it as is.
     gzip_static on;
@@ -69,7 +93,18 @@ server {
         expires 1d;
         try_files $uri =404;
     }
+    location /t/ {
+        types { }
+        default_type "text/plain; charset=utf-8";
+        expires -1;
+        error_page 404 /t/404/index.ansi;
+        try_files $uri =404;
+    }
     location / {
+        if ($hand_term) {
+            rewrite ^/?$ /t/index.ansi last;
+            rewrite ^/(.*?)/?$ /t/$1/index.ansi last;
+        }
         expires -1;
         try_files $uri $uri/ $uri.html =404;
     }

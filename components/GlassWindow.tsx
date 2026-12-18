@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Scheme } from "@/lib/site";
+import { applyTheme, emit, loadSchemes, on, savedScheme } from "@/lib/theme";
 
 // hand's four looks, the numbers in src/config/settings.cpp (kLooks):
 // opacity of the paper, blur behind it (px), sheen (the glow down from the
 // top and the lit rim).
-const LOOKS = [
+export const LOOKS = [
   { name: "solid", opacity: 1.0, blur: 0, sheen: 0.0 },
   { name: "glass", opacity: 0.8, blur: 30, sheen: 0.6 },
   { name: "frosted", opacity: 0.9, blur: 64, sheen: 0.35 },
@@ -53,6 +54,8 @@ export function GlassWindow({ featured, count }: { featured: Scheme[]; count: nu
   const loading = useRef<Promise<Scheme[]> | null>(null);
   const screen = useRef<HTMLDivElement>(null);
   const win = useRef<HTMLDivElement>(null);
+  // The page takes on the scheme only once you've picked one yourself.
+  const touched = useRef(false);
 
   const s = list[idx] ?? featured[0];
   const [name, , paper, ink, cur, sel, accent] = s;
@@ -64,8 +67,7 @@ export function GlassWindow({ featured, count }: { featured: Scheme[]; count: nu
   // The whole catalogue loads the first time it's wanted (190 KB, once).
   const all = useCallback(() => {
     if (!loading.current)
-      loading.current = fetch("/schemes.json")
-        .then((r) => r.json() as Promise<Scheme[]>)
+      loading.current = loadSchemes()
         .then((a) => {
           const at = a.findIndex((x) => x[0] === current.current);
           setList(a);
@@ -78,15 +80,56 @@ export function GlassWindow({ featured, count }: { featured: Scheme[]; count: nu
 
   const step = useCallback(
     (d: number) => {
+      touched.current = true;
       void all();
       setIdx((i) => (i + d + list.length) % list.length);
     },
     [all, list.length],
   );
   const random = useCallback(async () => {
+    touched.current = true;
     const a = await all();
     setIdx(Math.floor(Math.random() * a.length));
   }, [all]);
+
+  // A scheme picked on an earlier visit comes back.
+  useEffect(() => {
+    const saved = savedScheme();
+    if (!saved) return;
+    touched.current = true;
+    const at = featured.findIndex((x) => x[0] === saved[0]);
+    if (at >= 0) setIdx(at);
+    else { setList([saved, ...featured]); setIdx(0); }
+  }, [featured]);
+
+  useEffect(() => {
+    if (touched.current) applyTheme(s);
+    emit({ type: "scheme", scheme: s, index: idx, total: list.length === count ? count : 0 });
+  }, [s, idx, list.length, count]);
+  useEffect(() => { emit({ type: "look", look: L.name }); }, [L.name]);
+
+  // `:colorscheme` and `:look` from the command line.
+  useEffect(
+    () =>
+      on(async (e) => {
+        if (e.type === "set-look") {
+          const i = LOOKS.findIndex((l) => l.name === e.look);
+          if (i >= 0) setLook(i);
+        } else if (e.type === "set-scheme") {
+          if (e.name === "random") return void random();
+          const a = await all();
+          if (e.name === "default") {
+            touched.current = false;
+            applyTheme(null);
+            setIdx(Math.max(0, a.findIndex((x) => x[0] === featured[0][0])));
+            return;
+          }
+          const i = a.findIndex((x) => x[0] === e.name);
+          if (i >= 0) { touched.current = true; setIdx(i); }
+        }
+      }),
+    [all, random, featured],
+  );
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -97,7 +140,7 @@ export function GlassWindow({ featured, count }: { featured: Scheme[]; count: nu
 
   // Arrowing through the list previews each scheme, as hand's settings do.
   useEffect(() => {
-    if (open && matches[hi] !== undefined) setIdx(matches[hi]);
+    if (open && hi >= 0 && matches[hi] !== undefined) { touched.current = true; setIdx(matches[hi]); }
   }, [open, hi, matches]);
 
   const colour = (c: C | undefined, bold?: boolean) => {
@@ -208,7 +251,7 @@ export function GlassWindow({ featured, count }: { featured: Scheme[]; count: nu
             <button className="arrow" onClick={() => step(-1)} aria-label="previous scheme">‹</button>
             <button
               className="scheme-name"
-              onClick={() => { void all(); setOpen((o) => !o); setQuery(""); setHi(0); }}
+              onClick={() => { void all(); setOpen((o) => !o); setQuery(""); setHi(-1); }}
               aria-expanded={open}
               aria-haspopup="listbox"
             >

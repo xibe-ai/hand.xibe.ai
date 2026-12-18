@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Copy } from "@/components/Copy";
 import { DownloadButton } from "@/components/DownloadButton";
 import { GlassWindow } from "@/components/GlassWindow";
+import { Race } from "@/components/Race";
 import { bench, benchFacts, fmtSize, media, release, schemes, site, word, type Scheme } from "@/lib/site";
 
 const XATTR = "xattr -dr com.apple.quarantine /Applications/hand.app";
@@ -41,24 +42,6 @@ function Stat({ row, label }: { row: string; label: string }) {
       <div className="stat-c">
         {tie ? `tied first with ${f.next}` : `next best: ${f.next}, ${f.nextV} ms`} · <code>{row}</code>
       </div>
-    </div>
-  );
-}
-
-function Bars() {
-  const { order } = benchFacts();
-  const handG = order.find((o) => o.name === "hand")!.g;
-  return (
-    <div className="bars" role="table" aria-label="vtebench, every workload, against the fastest terminal at each">
-      {order.map((o) => (
-        <div key={o.name} className={`bar${o.name === "hand" ? " is-hand" : ""}`} role="row">
-          <span className="bar-name" role="cell">{o.name}</span>
-          <span className="bar-track" role="cell">
-            <span className="bar-fill" style={{ width: `${Math.max((handG / o.g) * 100, 1.2)}%` }} />
-          </span>
-          <span className="bar-v" role="cell">{o.g.toFixed(2)}×</span>
-        </div>
-      ))}
     </div>
   );
 }
@@ -136,7 +119,7 @@ export default function Home() {
         </p>
         <h1>
           A terminal, <br className="br-lg" />
-          and only a terminal.
+          and only a <span className="nowrap">terminal.<span className="caret" aria-hidden="true" /></span>
         </h1>
         <p className="strap">
           Probably the most beautiful in the world. <em>Definitely the fastest.</em>
@@ -153,6 +136,12 @@ export default function Home() {
           </a>
         </div>
         <p className="fine dim">Free and open source, MIT · {release.tag}{release.date ? ` · ${release.date}` : ""}</p>
+        <p className="term">
+          <span className="term-chip" title="the terminal edition of this page">
+            <span><span className="dim">$</span> curl <b>hand.xibe.ai</b></span>
+            <Copy text="curl hand.xibe.ai" />
+          </span>
+        </p>
       </section>
 
       <section className="film">
@@ -223,10 +212,10 @@ export default function Home() {
             <h3>Every workload, against the fastest terminal at each</h3>
             <p>
               Time taken, × the fastest terminal at that workload, geometric mean over all {f.total}. 1.00 would be
-              first at everything. Bars show speed relative to hand.
+              first at everything. Each terminal runs at its own speed, and the race stops when hand crosses the line.
             </p>
           </div>
-          <Bars />
+          <Race order={f.order} />
           <details>
             <summary>the whole table, in milliseconds</summary>
             <Table />

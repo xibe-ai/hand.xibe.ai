@@ -9,6 +9,7 @@ tsconfig.tsbuildinfo
 lib/generated/
 public/media/
 public/schemes.json
+public/t/
 app/icon.png
 app/apple-icon.png
 .cache/

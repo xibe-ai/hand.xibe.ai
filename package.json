@@ -5,8 +5,9 @@
   "description": "hand.xibe.ai: the website of hand, a terminal and only a terminal.",
   "scripts": {
     "prepare-data": "node scripts/prepare.mjs",
-    "dev": "node scripts/prepare.mjs && next dev",
-    "build": "node scripts/prepare.mjs && next build"
+    "dev": "node scripts/prepare.mjs && node scripts/terminal.mjs && next dev",
+    "build": "node scripts/prepare.mjs && node scripts/terminal.mjs && next build",
+    "terminal": "node scripts/terminal.mjs"
   },
   "dependencies": {
     "markdown-it": "^15.0.3",
