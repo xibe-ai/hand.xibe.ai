@@ -5,7 +5,7 @@
 
 :root {
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --fs: 15px;
+  --fs: 13.5px;
   --lh: 1.7;
   --step: 8ms;                /* one typed character */
   --pause: 60ms;              /* Enter, before the output */
