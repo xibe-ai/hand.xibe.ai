@@ -119,12 +119,20 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
 
   useLayoutEffect(() => { place(typed.current); typed.current = false; }, [line, place]);
 
+  // a command that takes you somewhere: the shell mustn't scroll you back
+  const moved = useRef(false);
   const jump = useCallback((id: string) => {
+    moved.current = true;
     const el = document.getElementById(id);
-    if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return true; }
-    router.push(`/#${id}`);
+    if (!el) { router.push(`/#${id}`); return true; }
+    el.classList.add("go", "instant");
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
     return true;
   }, [router]);
+  const go = useCallback((to: string) => { moved.current = true; router.push(to); }, [router]);
 
   const exec = useCallback(async (raw: string): Promise<React.ReactNode | Fail> => {
     const text = raw.trim();
@@ -166,13 +174,13 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
         if (!arg) return <span className="faint">cat: give it a file (ls)</span>;
         if (/readme/i.test(arg)) { jump("top"); return <span className="faint">↑ at the top</span>; }
         if (/vibe/.test(arg)) { jump("config"); return null; }
-        if (/bench/.test(arg)) { router.push("/benchmarks/"); return null; }
+        if (/bench/.test(arg)) { go("/benchmarks/"); return null; }
         return fail(<span className="f1">cat: {arg}: No such file or directory</span>);
       }
       case "cd": {
         const to = DIRS[(arg || "~").replace(/\/$/, "")];
         if (!to) return fail(<span className="f1">cd: no such file or directory: {arg}</span>);
-        router.push(to);
+        go(to);
         return null;
       }
       case "pwd": return "/home/guest/hand";
@@ -182,8 +190,8 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       case "echo": return arg;
       case "history": return <div>{[...hist.current].reverse().map((h, i) => <div key={i}><span className="faint">{String(i + 1).padStart(4)}</span>  {h}</div>)}</div>;
       case "version": case "hand": return `hand ${version}${date ? ` (${date})` : ""}`;
-      case "benchmarks": router.push("/benchmarks/"); return null;
-      case "changelog": case "releases": router.push("/releases/"); return null;
+      case "benchmarks": go("/benchmarks/"); return null;
+      case "changelog": case "releases": go("/releases/"); return null;
       case "curl": case "wget":
         try { await navigator.clipboard.writeText("curl hand.xibe.ai"); } catch {}
         return <span>in a terminal: <span className="f2">curl hand.xibe.ai</span> <span className="faint">(copied)</span></span>;
@@ -195,19 +203,25 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       case "vim": case "nvim": case "emacs": case "nano": case "htop": case "btop":
         return <span>{c}: not on this web page, but it runs beautifully in hand. <button className="run" data-run="gh">gh</button></span>;
     }
-    if (JUMPS[c]) { jump(JUMPS[c]); return null; }
+    if (JUMPS[c]) {
+      jump(JUMPS[c]);
+      return <span className="faint">↑ {c}&apos;s output is up the page; took you there. <button className="run" data-run="back">back to the prompt</button></span>;
+    }
+    if (c === "back") { moved.current = false; return undefined; }
     return fail(<span className="f1">hand.xibe.ai: command not found: {c0}</span>, 127);
-  }, [cur, def, fx, jump, router, version, date]);
+  }, [cur, def, fx, go, jump, version, date]);
 
   const run = useCallback(async (text: string) => {
     if (text.trim()) hist.current = [text, ...hist.current.filter((h) => h !== text)].slice(0, 100);
     at.current = -1;
+    moved.current = false;
     setLine("");
     setMenu(null);
     const r = await exec(text);
     const entry = isFail(r) ? { cmd: text, out: r.fail, code: r.code ?? 1, at: now() } : r === undefined ? null : { cmd: text, out: r, code: 0, at: now() };
     if (entry) setLog((l) => [...l, entry].slice(-40));
-    requestAnimationFrame(() => box.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
+    if (!moved.current) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
+    else input.current?.blur();
   }, [exec]);
 
   // Keys typed anywhere go to the prompt; clicks on data-run run.

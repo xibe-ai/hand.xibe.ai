@@ -16,7 +16,7 @@ export function TypeOnView() {
     if (!("IntersectionObserver" in window)) { els.forEach((e) => { e.classList.add("go"); stamp(e); }); return; }
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("go"); stamp(e.target); io.unobserve(e.target); } }),
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px 10% 0px" },
     );
     els.forEach((e) => {
       // anything already above the fold when we land (a #link) shows at once

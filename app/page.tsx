@@ -166,7 +166,7 @@ export default function Home() {
     <>
       {/* -------------------------------------------------------- first screen */}
       <LastLogin />
-      <Block id="top" cmd="cat README.md | head -3" title="README.md" now delay={250}>
+      <Block id="top" cmd="cat README.md | head -3" title="README.md" now delay={80}>
         <h1 className="dh">A terminal, and only a terminal.</h1>
         <p className="strap">
           Probably the most beautiful in the world. <b className="acc">Definitely the fastest.</b>
@@ -177,11 +177,11 @@ export default function Home() {
         </p>
       </Block>
 
-      <Block id="fetch" cmd="handfetch" now delay={1250}>
+      <Block id="fetch" cmd="handfetch" now delay={420}>
         <Fetch />
       </Block>
 
-      <Block id="get" cmd="uname -sm" title="uname -sm && download" now delay={1900}>
+      <Block id="get" cmd="uname -sm" title="uname -sm && download" now delay={620}>
         <Get assets={release.assets} tag={release.tag} />
       </Block>
 

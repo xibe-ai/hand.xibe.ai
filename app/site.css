@@ -7,7 +7,8 @@
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --fs: 14.5px;
   --lh: 1.62;
-  --step: 22ms;               /* one typed character */
+  --step: 8ms;                /* one typed character */
+  --pause: 60ms;              /* Enter, before the output */
   --bar-h: 30px;
   color-scheme: dark;
 }
@@ -230,7 +231,7 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 .blk:not(.live) > .ps1 { padding-right: 14ch; }
 /* zsh's RPROMPT: exit status and time, at the right edge */
 .rp { position: absolute; right: 0; top: 0; color: var(--faint); font-size: 0.86em; opacity: 0; }
-.blk.now .rp, .blk.go .rp { animation: on 0.28s ease forwards; animation-delay: calc(var(--delay, 0ms) + var(--n) * var(--step) + 200ms); }
+.blk.now .rp, .blk.go .rp { animation: on 0.28s ease forwards; animation-delay: calc(var(--delay, 0ms) + var(--n) * var(--step) + var(--pause)); }
 .blk.instant .rp { animation: none; opacity: 1; }
 .rp-t:empty::before { content: "--:--:--"; }
 .p-cwd { color: var(--c4); font-weight: 700; }
@@ -245,13 +246,16 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
   content: ""; position: absolute; left: 100%; top: 0.12em; bottom: 0.08em; width: 1ch; background: var(--cur);
   opacity: 0; animation: ride var(--step) linear; animation-delay: calc(var(--delay, 0ms) + var(--i) * var(--step));
 }
-.blk.now .c:last-child::after, .blk.go .c:last-child::after { animation-duration: 200ms; }
+.blk.now .c:last-child::after, .blk.go .c:last-child::after { animation-duration: var(--pause); }
 .blk .out { opacity: 0; margin-top: 4px; }
-.blk.now .out, .blk.go .out { animation: on 0.28s ease forwards; animation-delay: calc(var(--delay, 0ms) + var(--n) * var(--step) + 200ms); }
+.blk.now .out, .blk.go .out { animation: on 0.16s ease-out forwards; animation-delay: calc(var(--delay, 0ms) + var(--n) * var(--step) + var(--pause)); }
 .blk.instant .c, .blk.instant .out { animation: none !important; opacity: 1; }
 .blk.instant .c::after { display: none; }
 @keyframes on { to { opacity: 1; } }
 @keyframes ride { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+/* a command at the prompt took you here */
+.blk.flash > .ps1 { animation: flash 1.4s ease-out; border-radius: 4px; }
+@keyframes flash { 0%, 30% { background: color-mix(in srgb, var(--accent) 28%, transparent); } }
 
 .out p { margin: 0; }
 .out > * + * { margin-top: 0.15em; }
@@ -264,7 +268,7 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 
 /* the live prompt: hand's block cursor, gliding cell to cell */
 .live { display: flex; align-items: baseline; margin-bottom: 0; cursor: text; }
-.field { position: relative; flex: 1; min-width: 0; display: flex; }
+.field { position: relative; flex: 1; min-width: 0; display: flex; margin-left: 1ch; }
 .live input {
   flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; background: none; color: var(--ink); font: inherit;
   caret-color: transparent; font-feature-settings: "calt" off, "liga" off;
