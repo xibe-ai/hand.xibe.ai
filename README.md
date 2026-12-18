@@ -40,8 +40,10 @@ Commands type themselves out as they scroll in; the text is all in the HTML.
   glides with hand's constant and sets off hand's cursor effects (`effect
   {name}`; `lib/fx.ts` ports mayag's `cursor_fx.hpp`), failed commands get a
   red mark and their exit code, and `exit` closes the window.
-- hand's own features, in HTML: a minimap at the window's edge
-  (`components/Minimap.tsx`), hints on Ctrl+Shift+Space
+- hand's own features, in HTML: the page's scrollbar is hand's minimap
+  (`components/Scrollbar.tsx`, a port of mayag's `scrollback_bar.hpp`: 14 px
+  at rest, 96 px open, command stripes, the viewport frame; the browser's own
+  scrollbar is hidden), hints on Ctrl+Shift+Space
   (`components/Hints.tsx`), and window buttons that minimize to a dock,
   maximize and close (`components/Window.tsx`). The Konami code is fireworks.
 - The share card (`app/opengraph-image.tsx`) is the window in miniature, in

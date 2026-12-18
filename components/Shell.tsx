@@ -55,7 +55,7 @@ const Help = () => (
     <span className="f2">look</span><span>{"{solid|glass|frosted|clear}"} <span className="faint">the window, with hand&apos;s numbers</span></span>
     <span className="f2">effect</span><span>{"{" + EFFECTS.join("|") + "}"} <span className="faint">a show at the cursor as you type</span></span>
     <span className="f2">hints</span><span>or <kbd>ctrl+shift+space</kbd> <span className="faint">label every link; type one to open it</span></span>
-    <span className="f2">minimap</span><span className="faint">the page at the window&apos;s edge, on or off</span>
+    <span className="f2">minimap</span><span className="faint">the scrollbar&apos;s map of the page, on or off</span>
     <span className="f2">handfetch</span><span className="faint">about hand</span>
     <span className="f2">vtebench</span><span className="faint">the numbers</span>
     <span className="f2">fzf</span><span className="faint">browse the schemes</span>

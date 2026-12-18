@@ -97,7 +97,7 @@ const FEATURES: [string, React.ReactNode][] = [
   ["gpu", "every frame the display shows, drawn on the GPU (Metal on macOS)"],
   ["scrolling", "1:1 with the trackpad, coasting out like the system's own, through scrollback of any length"],
   ["panes", "tabs and splits; the panes you're not in dim, and any pane can zoom to fill the tab"],
-  ["minimap", <>your whole history at the edge; a running build&apos;s newest lines stay in view <span className="faint mm-note">(see right →)</span></>],
+  ["minimap", <>your whole history at the edge; a running build&apos;s newest lines stay in view <span className="faint">(this page&apos;s scrollbar is one: hover it →)</span></>],
   ["hints", <>every URL, path and git hash on screen gets a label: type it to open or copy <Run c="hints">try it</Run></>],
   ["shell", "every prompt marked in the gutter, failed ones red; jump prompt to prompt, copy a whole output in one key"],
   ["paste-guard", <>a risky paste (<code>sudo</code>, <code>rm -rf</code>, <code>curl | sh</code>, control characters) shows you every line first, flagged</>],
