@@ -10,6 +10,7 @@
   --step: 8ms;                /* one typed character */
   --pause: 60ms;              /* Enter, before the output */
   --bar-h: 30px;
+  --tabs-h: 38px;
   color-scheme: dark;
 }
 
@@ -109,7 +110,7 @@ button { font: inherit; color: inherit; }
 }
 
 .tabs {
-  position: sticky; top: var(--bar-h); z-index: 20; display: flex; align-items: stretch; height: 38px;
+  position: sticky; top: var(--bar-h); z-index: 20; display: flex; align-items: stretch; height: var(--tabs-h);
   border-bottom: 1px solid var(--rule); border-radius: 12px 12px 0 0;
   background: rgba(var(--paper-rgb), max(0.93, var(--alpha)));
   -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
@@ -146,22 +147,28 @@ button { font: inherit; color: inherit; }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 * { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
-.sb {
-  position: fixed; top: var(--bar-h); right: 0; bottom: 0; z-index: 60; width: 14px; cursor: pointer;
+/* the strip lives in the window, down its right edge under the tabs, as
+   hand's does: a column the height of the window, its inside stuck to the
+   viewport while the page scrolls; it opens leftward over the text */
+.sb { position: absolute; top: var(--tabs-h); right: 0; bottom: 0; width: 96px; z-index: 15; pointer-events: none; }
+.sb-in {
+  position: sticky; top: calc(var(--bar-h) + var(--tabs-h)); height: calc(100vh - var(--bar-h) - var(--tabs-h));
+  width: 14px; margin-left: auto; pointer-events: auto; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .sb canvas { position: absolute; top: 0; right: 0; display: block; pointer-events: none; }
 .sb-tip {
-  position: fixed; top: 0; right: 106px; z-index: 61; pointer-events: none; opacity: 0; transition: opacity 0.12s;
+  position: absolute; top: 0; right: 106px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.12s;
   max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; padding: 2px 1.2ch;
   border-radius: 5px; background: var(--paper); color: var(--ink);
   box-shadow: 0 0 0 1px var(--rule), 0 10px 28px -8px rgba(0, 0, 0, 0.7);
 }
-@media print { .sb, .sb-tip { display: none; } }
+.screen { padding-right: calc(34px + 14px); }
+@media print { .sb { display: none; } }
 /* ------------------------------------------------- the window's three buttons */
-body.win-max .win { width: 100%; margin-top: var(--bar-h); border-radius: 0; }
-body.win-max .tabs, body.win-max .tab:first-child { border-radius: 0; }
-body.win-max .ctl .ctl-x:hover { border-radius: 0; }
+html.win-max .win { width: 100%; margin-top: var(--bar-h); border-radius: 0; }
+html.win-max .tabs, html.win-max .tab:first-child { border-radius: 0; }
+html.win-max .ctl .ctl-x:hover { border-radius: 0; }
 .win { transition: background-color 0.5s ease, width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.35s; }
 body.win-out-min .win { animation: to-dock 0.42s cubic-bezier(0.5, 0, 0.75, 0) forwards; transform-origin: 50% 100vh; }
 body.win-out-close .win { animation: to-nothing 0.2s ease-in forwards; }
@@ -324,29 +331,49 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 .frame video { width: 100%; height: auto; }
 
 /* ---------------------------------------------------------------- vtebench */
-.bt { display: grid; grid-template-columns: max-content max-content max-content max-content; gap: 0 4ch; margin: 0.6em 0 0; }
+/* a table you can read across: units in the header, numbers right-aligned in
+   tabular figures, quiet zebra rows, the one loss tinted */
+.bt {
+  display: grid; grid-template-columns: max-content max-content max-content max-content max-content;
+  margin: 0.8em 0 0.3em; width: max-content; max-width: 100%; overflow-x: auto; font-variant-numeric: tabular-nums;
+}
 .bt-r { display: contents; }
-.bt-h span { color: var(--faint); border-bottom: 1px solid var(--rule); }
-.race-head { display: flex; align-items: baseline; gap: 3ch; flex-wrap: wrap; margin: 0.3em 0 0.4em; }
+.bt-r > span { padding: 0.22em 1.6ch; white-space: nowrap; }
+.bt-r > span:first-child { padding-left: 1ch; }
+.bt-h > span { color: var(--faint); font-size: 0.86em; padding-bottom: 0.45em; border-bottom: 1px solid var(--rule); }
+.bt-r:not(.bt-h):nth-child(odd) > span { background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
+.bt-r:not(.bt-h):hover > span { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bt-r.loss > span { background: color-mix(in srgb, var(--c3) 11%, transparent) !important; }
+.bt-r.loss > span:first-child { box-shadow: inset 2px 0 0 var(--c3); }
+.bt .n { text-align: right; }
+
+.race-head { display: flex; align-items: baseline; gap: 3ch; flex-wrap: wrap; margin: 0.4em 0 0.6em; }
 .race-clock { color: var(--faint); font-variant-numeric: tabular-nums; }
 .race-go { background: none; border: 0; padding: 0; cursor: pointer; color: var(--c2); }
 .race-go:hover { color: var(--accent); }
-.bars { display: grid; gap: 2px; max-width: 1000px; }
-.bar { display: grid; grid-template-columns: 11ch 1fr 8ch; gap: 2ch; align-items: center; }
+/* the race: rows with room between them, bars a cell grid but quiet, the
+   value right after the track so the eye doesn't travel */
+.bars { display: grid; gap: 7px; max-width: 86ch; }
+.bar { display: grid; grid-template-columns: 10ch 1fr 7ch; gap: 2ch; align-items: center; }
 .bar-name { color: var(--dim); }
-.bar-track { position: relative; height: 0.95em; background: rgba(var(--paper-rgb), 0.4); box-shadow: inset 0 0 0 1px var(--rule); }
+.bar-track { position: relative; height: 0.62em; background: color-mix(in srgb, var(--ink) 5%, transparent); border-radius: 1px; }
 .bar-track::after {
-  content: ""; position: absolute; right: -1px; top: -3px; bottom: -3px; width: 2px;
-  background: repeating-linear-gradient(to bottom, var(--faint) 0 3px, transparent 3px 6px);
+  content: ""; position: absolute; right: -1px; top: -4px; bottom: -4px; width: 1px;
+  background: repeating-linear-gradient(to bottom, var(--faint) 0 2px, transparent 2px 4px);
 }
-.bar-fill { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--faint) 0 calc(1ch - 2px), transparent calc(1ch - 2px) 1ch); }
+.bar-fill {
+  display: block; height: 100%; width: 0; opacity: 0.55;
+  background: repeating-linear-gradient(90deg, var(--dim) 0 calc(1ch - 1px), transparent calc(1ch - 1px) 1ch);
+}
 .bars.go .bar-fill { width: var(--w); transition: width var(--dur) linear; }
-.bar-v { text-align: right; color: var(--faint); opacity: 0; transition: opacity 0.3s; font-variant-numeric: tabular-nums; }
+.bar-v { text-align: right; color: var(--dim); opacity: 0; transition: opacity 0.3s; font-variant-numeric: tabular-nums; }
 .bars.done .bar-v { opacity: 1; }
 .bar.is-hand .bar-name, .bar.is-hand .bar-v { color: var(--accent); font-weight: 700; }
+.bar.is-hand .bar-track { height: 0.8em; }
 .bar.is-hand .bar-fill {
-  background: repeating-linear-gradient(90deg, var(--accent) 0 calc(1ch - 2px), transparent calc(1ch - 2px) 1ch);
-  filter: drop-shadow(0 0 6px var(--accent));
+  opacity: 1;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 calc(1ch - 1px), transparent calc(1ch - 1px) 1ch);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 55%, transparent));
 }
 
 /* --------------------------------------------------------------------- fzf */
@@ -464,12 +491,12 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
   .tree .tr .dim { grid-column: 2; margin-bottom: 0.3em; }
 }
 @media (max-width: 760px) {
-  :root { --fs: 12.5px; --bar-h: 28px; }
+  :root { --fs: 12.5px; --bar-h: 28px; --tabs-h: 34px; }
   .hide-sm { display: none !important; }
   .top { gap: 10px; }
   .top-title { text-align: left; }
   .win { width: 100%; margin-top: var(--bar-h); border-radius: 0; }
-  .tabs { border-radius: 0; height: 34px; font-size: 12px; overflow-x: auto; }
+  .tabs { border-radius: 0; font-size: 12px; overflow-x: auto; }
   .tab { padding: 0 12px; }
   .tab:first-child { border-radius: 0; }
   .ctl { display: none; }

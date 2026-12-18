@@ -38,8 +38,9 @@ export function Scrollbar() {
     let goal: number | null = null;
     let raf = 0, last = 0, timer: ReturnType<typeof setTimeout> | undefined;
     const pal = { paper: "000000", ink: "ffffff", accent: "ffffff", red: "ff0000", green: "00ff00" };
-    const top = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 30;
-    const H = () => Math.max(1, innerHeight - top());
+    // the strip is a sticky column on the window's right edge, under the tabs
+    const top = () => el.getBoundingClientRect().top;
+    const H = () => Math.max(1, el.clientHeight);
     const icon = new Image();
     icon.src = "/icon.png";
 
@@ -192,15 +193,16 @@ export function Scrollbar() {
       const s = hoverY >= 0 ? spans.filter((x) => x.y0 <= y + 2).pop() : undefined;
       tp.textContent = s?.title ? `❯ ${s.title}` : "";
       tp.style.opacity = s?.title && !held ? "1" : "0";
-      tp.style.transform = `translateY(${top() + hoverY - 11}px)`;
+      tp.style.transform = `translateY(${hoverY - 11}px)`;
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
-      const t = top();
-      const adjacent = e.clientY > t && e.clientX > innerWidth - (want ? OPEN + 8 : rest + 4);
-      const over = adjacent && e.clientX > innerWidth - Math.max(w, rest);
-      hoverY = over || held ? e.clientY - t : -1;
+      const b = el.getBoundingClientRect();   // the strip's right edge is the window's
+      const inside = e.clientY >= b.top && e.clientY <= b.bottom && e.clientX <= b.right + 2;
+      const adjacent = inside && e.clientX > b.right - (want ? OPEN + 8 : rest + 4);
+      const over = adjacent && e.clientX > b.right - Math.max(w, rest);
+      hoverY = over || held ? e.clientY - b.top : -1;
       if (adjacent !== want) { want = adjacent; kick(); }
       peek();
     };
@@ -259,11 +261,11 @@ export function Scrollbar() {
   }, [path]);
 
   return (
-    <>
-      <div ref={box} className="sb" aria-hidden="true" title="">
+    <aside className="sb" aria-hidden="true">
+      <div ref={box} className="sb-in">
         <canvas ref={cv} />
+        <div ref={tip} className="sb-tip" />
       </div>
-      <div ref={tip} className="sb-tip" aria-hidden="true" />
-    </>
+    </aside>
   );
 }

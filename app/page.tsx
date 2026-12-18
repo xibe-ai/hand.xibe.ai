@@ -68,19 +68,24 @@ function BenchTable() {
   return (
     <div className="bt" role="table" aria-label="vtebench: hand against the fastest of the other terminals">
       <div className="bt-r bt-h" role="row">
-        <span role="columnheader">workload</span><span role="columnheader">hand</span>
-        <span role="columnheader">fastest of the other {word(f.others)}</span><span role="columnheader" />
+        <span role="columnheader">workload</span>
+        <span role="columnheader" className="n">hand ms</span>
+        <span role="columnheader">fastest of the other {word(f.others)}</span>
+        <span role="columnheader" className="n">ms</span>
+        <span role="columnheader" className="n">hand</span>
       </div>
       {f.rows.map((r) => {
+        const tied = r.handBest && r.nextV === r.hand;
         const verdict = r.handBest
-          ? r.nextV === r.hand ? <span className="faint">tied</span> : <span className="f2">{(r.nextV / r.hand).toFixed(1)}× faster</span>
+          ? tied ? <span className="faint">tied</span> : <span className="f2">{(r.nextV / r.hand).toFixed(1)}× faster</span>
           : <span className="f3">{(r.hand / r.nextV).toFixed(1)}× slower</span>;
         return (
-          <div key={r.name} className="bt-r" role="row">
+          <div key={r.name} className={`bt-r${r.handBest ? "" : " loss"}`} role="row">
             <span role="cell">{r.name}</span>
-            <span role="cell" className={r.handBest ? "acc b" : ""}>{r.hand} ms</span>
-            <span role="cell" className="dim">{r.next} {r.nextV}</span>
-            <span role="cell">{verdict}</span>
+            <span role="cell" className={`n${r.handBest ? " acc b" : " f3"}`}>{r.hand}</span>
+            <span role="cell" className="dim">{r.next}</span>
+            <span role="cell" className="n dim">{r.nextV}</span>
+            <span role="cell" className="n">{verdict}</span>
           </div>
         );
       })}
@@ -200,13 +205,13 @@ export default function Home() {
       {/* --------------------------------------------------------------- speed */}
       <Block id="speed" cmd={`vtebench --against ${others}`} title="vtebench">
         <p className="faint">
-          # the throughput suite alacritty and foot publish; one machine, one font, one window size.
-          <br /># median ms to take ~1 MiB of each workload off the pty. Lower is faster.
+          # vtebench, the throughput suite alacritty and foot publish
+          <br /># median ms to read ~1 MiB of each workload off the pty; lower is faster
         </p>
         <BenchTable />
         <p className="faint gap">
-          # × the fastest at each workload, geometric mean over all {f.total}. Every terminal runs at its own
-          <br /># speed and the race stops when hand crosses the line.
+          # each terminal&apos;s geometric mean over all {f.total}, as × the fastest at each workload
+          <br /># all run at their own speed; the race stops when hand crosses the line
         </p>
         <Race order={f.order} />
         {losses.map((l) => (
@@ -215,7 +220,7 @@ export default function Home() {
             first at: {l.hand} ms; {l.next} {l.nextV} ms.
           </p>
         ))}
-        <p className="faint">machine: {bench.machine}</p>
+        <p className="faint gap">machine: {bench.machine} One font, one window size for all.</p>
         <p>
           <Link href="/benchmarks/">→ how it was measured, and how to run it yourself</Link>
         </p>

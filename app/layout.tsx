@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // suppressHydrationWarning: BOOT puts a saved scheme's colours on <html>
     // before React arrives.
-    <html lang="en" className={mono.variable} suppressHydrationWarning>
+    <html lang="en" className={`${mono.variable} win-max`} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: DEFAULTS }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
@@ -84,13 +84,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
             <Shell def={def} version={release.version} date={release.date ?? ""} />
           </main>
+          <Scrollbar />
         </div>
         <p className="desk-note">
           hand {release.version} · MIT · <a href={site.github}>github.com/1ay1/hand</a> · this page is a hand window
           drawn in HTML; in a real terminal, <span className="f2">curl hand.xibe.ai</span>
         </p>
         <WinState />
-        <Scrollbar />
         <Hints />
         <Fx />
         <TypeOnView />

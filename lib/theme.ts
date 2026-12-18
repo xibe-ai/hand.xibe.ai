@@ -124,8 +124,9 @@ export function restore(def: Scheme) {
   subs.forEach((f) => f(state));
 }
 
-/** Inline in <head>: the saved scheme and look, on before first paint. */
-export const BOOT = `try{var j=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"null");if(j&&j.vars){var r=document.documentElement;for(var k in j.vars)r.style.setProperty(k,j.vars[k])}}catch(e){}`;
+/** Inline in <head>: the saved scheme and look, on before first paint; and
+ * the window's size (maximized unless the visitor restored it). */
+export const BOOT = `try{var j=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"null");if(j&&j.vars){var r=document.documentElement;for(var k in j.vars)r.style.setProperty(k,j.vars[k])}if(localStorage.getItem("hand.win")==="restored")document.documentElement.classList.remove("win-max")}catch(e){}`;
 
 // The whole catalogue (190 KB), fetched once for whoever asks first.
 let catalogue: Promise<Scheme[]> | null = null;

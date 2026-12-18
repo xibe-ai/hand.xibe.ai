@@ -11,10 +11,20 @@ type Mode = "open" | "min" | "closed";
 const ask = (detail: string) => dispatchEvent(new CustomEvent("hand:win", { detail }));
 
 export function WinButtons() {
+  // maximized is the default; the button shows what it will do
+  const [max, setMax] = useState(true);
+  useEffect(() => {
+    const sync = () => setMax(document.documentElement.classList.contains("win-max"));
+    sync();
+    addEventListener("hand:winsize", sync);
+    return () => removeEventListener("hand:winsize", sync);
+  }, []);
   return (
     <span className="ctl">
       <button type="button" onClick={() => ask("min")} title="minimize" aria-label="minimize the window">–</button>
-      <button type="button" onClick={() => ask("max")} title="maximize" aria-label="maximize the window">□</button>
+      <button type="button" onClick={() => ask("max")} title={max ? "restore" : "maximize"} aria-label={max ? "restore the window" : "maximize the window"}>
+        {max ? "❐" : "□"}
+      </button>
       <button type="button" className="ctl-x" onClick={() => ask("close")} title="close" aria-label="close the window">×</button>
     </span>
   );
@@ -59,7 +69,13 @@ export function WinState() {
   useEffect(() => {
     const on = (e: Event) => {
       const what = (e as CustomEvent<string>).detail;
-      if (what === "max") { document.body.classList.toggle("win-max"); dispatchEvent(new Event("resize")); return; }
+      if (what === "max") {
+        const on = document.documentElement.classList.toggle("win-max");
+        try { localStorage.setItem("hand.win", on ? "max" : "restored"); } catch {}
+        dispatchEvent(new Event("hand:winsize"));
+        dispatchEvent(new Event("resize"));
+        return;
+      }
       if (what === "open") { open(); return; }
       if (now.current !== "open") return;
       const to: Mode = what === "min" ? "min" : "closed";
