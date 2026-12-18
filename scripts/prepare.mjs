@@ -141,6 +141,28 @@ for (const name of ["panes", "minimap", "hints", "schemes", "social"]) {
 for (const f of ["icon.png", "apple-icon.png"]) copy(path.join(REPO, "res", "linux", "hand.png"), path.join(SITE, "app", f));
 write("media.json", media);
 
+// ---- the icon as half blocks, for handfetch (chafa-style: ▀ = top pixel in
+// the foreground colour, bottom pixel in the background) -----------------------
+{
+  const N = 30;
+  let art = null;
+  if (have("ffmpeg")) {
+    const raw = execFileSync("ffmpeg", ["-v", "error", "-i", path.join(REPO, "res", "linux", "hand.png"),
+      "-vf", `scale=${N}:${N}:flags=area`, "-f", "rawvideo", "-pix_fmt", "rgba", "-"]);
+    const px = (x, y) => {
+      const o = (y * N + x) * 4;
+      return raw[o + 3] < 96 ? null : [raw[o], raw[o + 1], raw[o + 2]].map((v) => v.toString(16).padStart(2, "0")).join("");
+    };
+    art = [];
+    for (let y = 0; y < N; y += 2) {
+      const row = [];
+      for (let x = 0; x < N; x++) row.push([px(x, y), px(x, y + 1)]);
+      art.push(row);
+    }
+  }
+  write("icon-art.json", { art });
+}
+
 // ---- docs the pages render (markdown) -----------------------------------------
 fs.rmSync(path.join(GEN, "docs"), { recursive: true, force: true });
 fs.mkdirSync(path.join(GEN, "docs", "releases"), { recursive: true });

@@ -2,6 +2,7 @@ import bench from "./generated/bench.json";
 import release from "./generated/release.json";
 import media from "./generated/media.json";
 import schemes from "./generated/schemes.json";
+import iconArt from "./generated/icon-art.json";
 
 export const site = {
   url: "https://hand.xibe.ai",
@@ -14,15 +15,12 @@ export const site = {
 };
 
 export type Bench = typeof bench;
-export { bench, release, media, schemes };
+export { bench, release, media, schemes, iconArt };
 
 /** A scheme as prepare.mjs writes it: name, light, paper, ink, cursor, selection, accent, 16 ANSI. */
 export type Scheme = [string, number, string, string, string, string, string, ...string[]];
 
-export function fmtSize(bytes: number): string {
-  if (!bytes) return "";
-  return `${(bytes / 1048576).toFixed(1)} MB`;
-}
+export { fmtSize } from "./fmt";
 
 /** The workloads hand wins, the ones it doesn't, and the runner-up of each. */
 export function benchFacts() {

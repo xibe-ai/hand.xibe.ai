@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import "./site.css";
-import { SiteFooter, SiteNav } from "@/components/Chrome";
-import { Vim } from "@/components/Vim";
-import { release, site } from "@/lib/site";
-import { THEME_BOOT } from "@/lib/theme";
+import { Tabs, TopBar } from "@/components/Chrome";
+import { Shell } from "@/components/Shell";
+import { TypeOnView } from "@/components/TypeOnView";
+import { release, schemes, site, type Scheme } from "@/lib/site";
+import { BOOT, cssVars, DEFAULT_LOOK, DEFAULT_SCHEME, lookVars, schemeVars } from "@/lib/theme";
 
-const sans = Inter({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 const mono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "700", "800"],
   display: "swap",
   variable: "--font-mono",
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
@@ -17,7 +18,7 @@ const mono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#07090d",
+  themeColor: "#1b0c18",
 };
 
 export const metadata: Metadata = {
@@ -50,25 +51,41 @@ export const metadata: Metadata = {
   },
 };
 
+const def = (schemes.featured.find((s) => s[0] === DEFAULT_SCHEME) ?? schemes.featured[0]) as Scheme;
+// hand's default scheme and look, painted by CSS before any script runs
+const DEFAULTS = `:root{${cssVars({ ...schemeVars(def), ...lookVars(DEFAULT_LOOK) })}}`;
+const NOSCRIPT = `.blk .c,.blk .out{opacity:1!important;animation:none!important}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // suppressHydrationWarning: THEME_BOOT may put a saved scheme's colours on
-    // <html> before React arrives.
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    // suppressHydrationWarning: BOOT puts a saved scheme's colours on <html>
+    // before React arrives.
+    <html lang="en" className={mono.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+        <style dangerouslySetInnerHTML={{ __html: DEFAULTS }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+        <noscript><style dangerouslySetInnerHTML={{ __html: NOSCRIPT }} /></noscript>
       </head>
       <body>
-        <div className="backdrop" aria-hidden="true">
-          <span className="b1" />
-          <span className="b2" />
-          <span className="b3" />
-          <span className="b4" />
+        <div className="desk" aria-hidden="true">
+          <span className="w1" />
+          <span className="w2" />
+          <span className="w3" />
+          <span className="w4" />
         </div>
-        <SiteNav />
-        {children}
-        <SiteFooter />
-        <Vim version={release.version} date={release.date ?? ""} />
+        <TopBar def={def} tag={release.tag} />
+        <div className="win">
+          <Tabs />
+          <main className="screen">
+            {children}
+            <Shell def={def} version={release.version} date={release.date ?? ""} />
+          </main>
+        </div>
+        <p className="desk-note">
+          hand {release.version} · MIT · <a href={site.github}>github.com/1ay1/hand</a> · this page is a hand window
+          drawn in HTML; in a real terminal, <span className="f2">curl hand.xibe.ai</span>
+        </p>
+        <TypeOnView />
       </body>
     </html>
   );

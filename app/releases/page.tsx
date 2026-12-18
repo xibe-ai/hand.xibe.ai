@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Block } from "@/components/Block";
 import { readDoc, render } from "@/lib/markdown";
 import { release, site } from "@/lib/site";
 
@@ -20,22 +21,26 @@ function body(v: string) {
 
 export default function Releases() {
   return (
-    <main className="doc">
-      <article className="glass">
-        <p className="kicker doc-kicker">release notes</p>
-        <h1>What&apos;s new in hand</h1>
-        {release.notes.map((v, i) => (
-          <section key={v} className="rel" id={`v${v}`}>
-            {i > 0 && <hr />}
-            <p className="rel-meta">
-              <a href={`${site.github}/releases/tag/v${v}`}>v{v}</a>
-              {v === release.version && release.date ? ` · ${release.date} · latest` : ""}
-            </p>
-            <h2>hand {v}</h2>
-            <div dangerouslySetInnerHTML={{ __html: render(body(v)) }} />
-          </section>
+    <>
+      <Block cmd="git tag --sort=-v:refname" title="changelog" now delay={150}>
+        {release.notes.map((v) => (
+          <div key={v}>
+            <a href={`#v${v}`} className="f3">v{v}</a>
+            {v === release.version ? <span className="faint">  (latest{release.date ? `, ${release.date}` : ""})</span> : null}
+          </div>
         ))}
-      </article>
-    </main>
+      </Block>
+      {release.notes.map((v, i) => (
+        <Block key={v} id={`v${v}`} cmd={`glow docs/releases/${v}.md`} title={`hand ${v}`} now={i === 0} delay={700}>
+          <article className="md">
+            <h1>hand {v}</h1>
+            <p className="faint">
+              <a href={`${site.github}/releases/tag/v${v}`}>github.com/1ay1/hand/releases/tag/v{v}</a>
+            </p>
+            <div dangerouslySetInnerHTML={{ __html: render(body(v)) }} />
+          </article>
+        </Block>
+      ))}
+    </>
   );
 }

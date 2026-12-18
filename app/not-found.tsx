@@ -1,16 +1,12 @@
-import Link from "next/link";
+import { Block, Run } from "@/components/Block";
 
 export default function NotFound() {
   return (
-    <main className="notfound">
-      <pre className="glass">
-        <span style={{ color: "#62dcc8" }}>~ ❯ </span>cd this-page{"\n"}cd: no such file or directory: this-page
-      </pre>
-      <h1 style={{ margin: 0, fontSize: 32, letterSpacing: "-0.03em" }}>Nothing here.</h1>
-      <p style={{ color: "var(--dim)" }}>
-        Try <Link href="/">the home page</Link>, <Link href="/benchmarks/">the benchmarks</Link> or{" "}
-        <Link href="/releases/">the release notes</Link>.
+    <Block cmd="cd this-page" title="404" now delay={150}>
+      <p className="f1">cd: no such file or directory: this-page</p>
+      <p className="faint">
+        # 404. Try <Run c="ls">ls</Run>, <Run c="cd ~">cd ~</Run> or <Run c="help">help</Run>.
       </p>
-    </main>
+    </Block>
   );
 }

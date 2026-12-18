@@ -14,29 +14,36 @@ build (`scripts/prepare.mjs`), so it can't go stale:
 |---|---|
 | `docs/benchmarks.md` | every number on the site: the stats, the bars, the table, `/benchmarks/` |
 | `docs/releases/*.md` | `/releases/` |
-| `include/hand/config/schemes_gen.hpp` | the 913 schemes the glass window cycles through (`public/schemes.json`) |
-| `src/config/settings.cpp` `kLooks` | the four looks' opacity, blur and sheen (copied into `components/GlassWindow.tsx`) |
+| `include/hand/config/schemes_gen.hpp` | the 913 schemes the site can wear (`public/schemes.json`); Aztec Sunset, hand's default, is the site's |
+| `src/config/settings.cpp` `kLooks` | the four looks' opacity, blur and sheen (copied into `lib/theme.ts`) |
 | `docs/img/*`, `docs/demo.mp4` | screenshots and the film (a 1280-wide web cut, made once per source) |
-| `res/linux/hand.png` | the icon |
+| `res/linux/hand.png` | the icon, and handfetch's half-block art of it (`lib/generated/icon-art.json`, via ffmpeg) |
 | GitHub's latest release | the download links and sizes |
 
 The hand repo is a sparse, shallow clone in `.cache/hand`, refreshed each
 build, or your own checkout with `HAND_REPO=~/Projects/hand`.
 
-## For the terminal crowd
+## The site is a hand session
 
+Not a landing page: a desktop with a status bar (`components/Chrome.tsx`)
+and one hand window, its tabs the pages. Each section is a command at a
+prompt and its output (`components/Block.tsx`): `cat README.md`, `handfetch`,
+`uname -sm` (picks your download), `mpv` (the film), `vtebench` (the table
+and a race: every terminal runs at 1/its geometric mean and it stops when hand
+crosses the line), `fzf` over every scheme (`components/Schemes.tsx`),
+`tree features/`, `kitten icat`, `cat hand.vibe`, `gh release download`.
+Commands type themselves out as they scroll in; the text is all in the HTML.
+
+- The prompt at the bottom is a small shell (`components/Shell.tsx`): `help`,
+  `colo {name}` (Tab completes all 913), `look`, `cd benchmarks`, `ls`,
+  `clear`/Ctrl+L, history on ↑ ↓. Typing anywhere lands there.
+- Every colour is the scheme's (`lib/theme.ts`: paper, ink, cursor, selection,
+  the 16 ANSI colours) and the window's glass is the look's. Both are
+  remembered; an inline script puts them back before first paint.
 - `curl hand.xibe.ai` (also `/benchmarks`, `/releases`) prints the page as
   24-bit ANSI text. `scripts/terminal.mjs` writes it to `public/t/` from the
   same data; nginx serves it to curl, wget, HTTPie and friends, over http
   too, so a bare `curl hand.xibe.ai` works.
-- The page is a vim buffer (`components/Vim.tsx`): a modeline, `j k d u gg G`,
-  `?` for help and a `:` command line with tab completion and history.
-  `:colo {name}` completes over all of hand's schemes.
-- Pick a scheme (in the window or with `:colo`) and the whole page wears it:
-  accents, the colour field, the paper (`lib/theme.ts`). It's remembered, and
-  an inline script puts it back before first paint.
-- The vtebench bars are a race: each terminal runs at 1/its geometric mean
-  and the race stops when hand crosses the line (`components/Race.tsx`).
 
 ## Develop
 
