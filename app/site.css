@@ -450,9 +450,12 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 .kvs { display: grid; grid-template-columns: max-content 1fr; gap: 0.1em 3ch; }
 
 /* ------------------------------------------------------ glow: the markdown */
-.md { max-width: 104ch; }
-/* prose wraps at 80 columns, as a terminal's text would; tables and bars keep their width */
-.out > p, .md p, .md li, .tree .tr > :last-child, .kvs > :nth-child(2n) { max-width: 80ch; }
+.md { max-width: none; }
+/* a terminal wraps a line only at the window's edge, and there at the
+   character cell, not the word: command output does the same. (glow, the
+   markdown pages, word-wraps as glow does -- also only at the edge.) */
+.out > p:not(.strap), .out > div > p, .cmdline code, .ps1 { word-break: break-all; overflow-wrap: anywhere; }
+.md p, .md li { overflow-wrap: anywhere; }
 .md h1 {
   display: inline-block; margin: 0.4em 0 0.8em; padding: 0 1ch; font-size: 1em; font-weight: 700;
   background: var(--accent); color: var(--on-accent);
@@ -506,7 +509,8 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
   .blk > .ps1::before { left: -11px; }
   .fetch { flex-direction: column; gap: 1em; }
   .art { font-size: 9px; }
-  .bt { font-size: 10.5px; gap: 0 2ch; overflow-x: auto; }
+  .bt { font-size: 10.5px; overflow-x: auto; }
+  .bt-r > span { padding-left: 1ch; padding-right: 1ch; }
   .top { font-size: 11px; }
   .bars .bar { grid-template-columns: 9ch 1fr 6ch; gap: 1ch; }
   .shots { grid-template-columns: 1fr; }

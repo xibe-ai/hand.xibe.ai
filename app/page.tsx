@@ -229,8 +229,8 @@ export default function Home() {
       {/* ------------------------------------------------------------- schemes */}
       <Block id="schemes" cmd="fzf --preview 'preview {}' < schemes.txt" title="fzf: schemes">
         <p className="faint">
-          # all {schemes.count} schemes hand ships (the iTerm2-Color-Schemes catalogue). Enter wears one: this
-          <br /># whole page, as hand&apos;s settings tab does. Or type <span className="f2">colo dracula</span> at the prompt.
+          # all {schemes.count} schemes hand ships (the iTerm2-Color-Schemes catalogue); Enter wears one on this whole page, as hand&apos;s settings tab does
+          <br /># or type <span className="f2">colo dracula</span> at the prompt
         </p>
         <Schemes featured={schemes.featured as Scheme[]} count={schemes.count} />
       </Block>
