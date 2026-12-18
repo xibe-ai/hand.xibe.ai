@@ -62,6 +62,13 @@ server {
         expires 1d;
         try_files $uri =404;
     }
+    # Next writes the share card without an extension.
+    location = /opengraph-image {
+        types { }
+        default_type image/png;
+        expires 1d;
+        try_files $uri =404;
+    }
     location / {
         expires -1;
         try_files $uri $uri/ $uri.html =404;
