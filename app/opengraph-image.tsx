@@ -12,6 +12,7 @@ export const alt = `hand: ${site.tagline} ${site.strap}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+const wordmark = `data:image/svg+xml;base64,${fs.readFileSync(path.join(process.cwd(), "public", "wordmark.svg")).toString("base64")}`;
 const font = (f: string) => fs.readFileSync(path.join(process.cwd(), "assets", "fonts", f));
 
 export default function OpengraphImage() {
@@ -55,7 +56,10 @@ export default function OpengraphImage() {
             </div>
             <div style={{ display: "flex", alignItems: "center", padding: "0 26px", borderRight: `1px solid ${rule}` }}>2 vtebench</div>
             <div style={{ display: "flex", alignItems: "center", padding: "0 26px", borderRight: `1px solid ${rule}` }}>3 changelog</div>
-            <div style={{ display: "flex", flex: 1 }} />
+            <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "flex-end", paddingRight: 8 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={wordmark} alt="" height={22} width={74} />
+            </div>
             <div style={{ display: "flex", alignItems: "center", padding: "0 26px", letterSpacing: 18 }}>–□×</div>
           </div>
 

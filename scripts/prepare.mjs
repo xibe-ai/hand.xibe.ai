@@ -7,6 +7,7 @@
 //   docs/releases/*.md                 the release notes
 //   include/hand/config/schemes_gen.hpp the 913 colour schemes -> public/schemes.json
 //   docs/img/*, docs/demo.mp4          screenshots and the film -> public/media/
+//   res/wordmark.svg                   the landscape logo -> public/wordmark.svg
 //   res/linux/hand.png                 the icon -> app/icon.png, app/apple-icon.png
 //   GitHub releases API                the latest release's files and sizes
 //                                      (falls back to the names tools/package.sh makes)
@@ -138,6 +139,7 @@ for (const name of ["panes", "minimap", "hints", "schemes", "social"]) {
   media.demoPoster = `/media/demo.jpg?v=${h}`;
   media.demoFull = `https://github.com/1ay1/hand/raw/main/docs/demo.mp4`;
 }
+copy(path.join(REPO, "res", "wordmark.svg"), path.join(SITE, "public", "wordmark.svg"));   // the landscape logo
 for (const f of ["icon.png", "apple-icon.png"]) copy(path.join(REPO, "res", "linux", "hand.png"), path.join(SITE, "app", f));
 write("media.json", media);
 
