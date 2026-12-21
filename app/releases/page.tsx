@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Release notes",
   description: "What changed in each release of hand.",
   alternates: { canonical: "/releases/" },
+  openGraph: { type: "article", url: "/releases/", title: "hand release notes" },
 };
 
 // The notes open with the tagline (bold) and a "## Download" table that the

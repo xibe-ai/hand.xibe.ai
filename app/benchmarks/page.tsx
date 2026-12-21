@@ -5,10 +5,11 @@ import { readDoc, render, splitTitle } from "@/lib/markdown";
 const { title, body } = splitTitle(readDoc("benchmarks.md"));
 
 export const metadata: Metadata = {
-  title: "Benchmarks",
+  title: "Benchmarks: hand vs alacritty, kitty, ghostty, wezterm",
   description:
     "hand against alacritty, kitty, ghostty, wezterm, foot, rio, konsole, xterm, st and contour on vtebench: the numbers, how they were measured, and how to run them yourself.",
   alternates: { canonical: "/benchmarks/" },
+  openGraph: { type: "article", url: "/benchmarks/", title: "Terminal benchmarks: hand vs alacritty, kitty, ghostty, wezterm" },
 };
 
 export default function Benchmarks() {

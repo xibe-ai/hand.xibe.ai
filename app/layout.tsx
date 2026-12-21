@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `hand: ${site.tagline.replace(/\.$/, "")}`,
+    default: "hand: the fastest GPU terminal emulator for macOS, Linux and Windows",
     template: "%s · hand",
   },
   description: site.description,
@@ -44,17 +44,53 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: site.url,
-    title: `hand: ${site.tagline}`,
-    description: site.strap,
+    title: "hand: the fastest GPU terminal emulator for macOS, Linux and Windows",
+    description: site.description,
     siteName: "hand",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: `hand: ${site.tagline}`,
-    description: site.strap,
+    title: "hand: the fastest GPU terminal emulator for macOS, Linux and Windows",
+    description: site.description,
   },
+  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
 };
+
+// Structured data: what the page is (a website) and what it describes (an app).
+const LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      url: site.url + "/",
+      name: "hand",
+      description: site.description,
+      inLanguage: "en",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${site.url}/#app`,
+      name: "hand",
+      alternateName: "handterm",
+      url: site.url + "/",
+      description: site.description,
+      applicationCategory: "DeveloperApplication",
+      applicationSubCategory: "Terminal emulator",
+      operatingSystem: "macOS, Linux, Windows",
+      softwareVersion: release.version,
+      datePublished: release.date || undefined,
+      license: "https://opensource.org/licenses/MIT",
+      isAccessibleForFree: true,
+      codeRepository: site.github,
+      downloadUrl: site.github + "/releases/latest",
+      image: site.url + "/opengraph-image",
+      author: { "@type": "Person", name: "Ayush Bhat", url: "https://github.com/1ay1" },
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ],
+});
 
 const def = (schemes.featured.find((s) => s[0] === DEFAULT_SCHEME) ?? schemes.featured[0]) as Scheme;
 // hand's default scheme and look, painted by CSS before any script runs
@@ -70,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: DEFAULTS }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <noscript><style dangerouslySetInnerHTML={{ __html: NOSCRIPT }} /></noscript>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LD }} />
         <script defer src={UMAMI_SRC} data-website-id={UMAMI_ID} />
       </head>
       <body>
