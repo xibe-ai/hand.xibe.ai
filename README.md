@@ -85,4 +85,4 @@ bash ~/.cache/hand-site/repo/deploy/autodeploy.sh
 ```
 
 DNS: `handterm.org` (and `www`) is an A record to the box, proxied by Cloudflare; TLS is
-the `*.xibe.ai` wildcard certificate.
+the `handterm.org` + `*.handterm.org` certificate (hand.xibe.ai still uses `*.xibe.ai` and redirects).
