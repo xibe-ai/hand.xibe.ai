@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Block } from "@/components/Block";
+import { Crumbs } from "@/components/Crumbs";
 import { readDoc, render, splitTitle } from "@/lib/markdown";
 
 const { title, body } = splitTitle(readDoc("benchmarks.md"));
@@ -16,6 +17,7 @@ export default function Benchmarks() {
   return (
     <Block cmd="glow docs/benchmarks.md" cwd="~/hand" title="benchmarks.md" now delay={150}>
       <article className="md">
+        <Crumbs name="Benchmarks" path="/benchmarks/" />
         <h1>{title}</h1>
         <div dangerouslySetInnerHTML={{ __html: render(body) }} />
       </article>

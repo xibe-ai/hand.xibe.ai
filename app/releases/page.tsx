@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Block } from "@/components/Block";
+import { Crumbs } from "@/components/Crumbs";
 import { readDoc, render } from "@/lib/markdown";
 import { release, site } from "@/lib/site";
 
@@ -23,6 +24,7 @@ function body(v: string) {
 export default function Releases() {
   return (
     <>
+      <Crumbs name="Release notes" path="/releases/" />
       <Block cmd="git tag --sort=-v:refname" title="changelog" now delay={150}>
         {release.notes.map((v) => (
           <div key={v}>

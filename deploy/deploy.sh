@@ -37,4 +37,5 @@ if ! sudo -n /usr/bin/cmp -s "$NGINX_SRC" "$NGINX_DST" 2>/dev/null; then
   sudo -n /usr/bin/nginx -t
   sudo -n /usr/bin/systemctl reload nginx
 fi
-echo "==> live: https://hand.xibe.ai"
+node scripts/submit-indexnow.mjs || true
+echo "==> live: https://handterm.org"
