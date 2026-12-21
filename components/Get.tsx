@@ -45,7 +45,7 @@ export function Get({ assets, tag }: { assets: Asset[]; tag: string }) {
           {pick?.size ? <span className="get-sz">{fmtSize(pick.size)}</span> : null}
         </a>
         <span className="faint">
-          other machines: <a href="#download">gh release download</a> · in a terminal: <span className="f2">curl hand.xibe.ai</span>
+          other machines: <a href="#download">gh release download</a> · in a terminal: <span className="f2">curl handterm.org</span>
         </span>
       </div>
     </>

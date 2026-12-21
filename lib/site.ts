@@ -5,7 +5,7 @@ import schemes from "./generated/schemes.json";
 import iconArt from "./generated/icon-art.json";
 
 export const site = {
-  url: "https://hand.xibe.ai",
+  url: "https://handterm.org",
   name: "hand",
   github: "https://github.com/1ay1/hand",
   tagline: "A terminal, and only a terminal.",

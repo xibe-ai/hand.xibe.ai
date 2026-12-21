@@ -27,7 +27,7 @@ const cow = (say: string) => {
 };
 const TRAIN = `      ====        ________                ___________
   _D _|  |_______/        \\__I_I_____===__|_________|
-   |(_)---  |   H\\________/ |   |        =|___ ___|   hand.xibe.ai express
+   |(_)---  |   H\\________/ |   |        =|___ ___|   handterm.org express
    /     |  |   H  |  |     |   |         ||_| |_||
   |      |  |   H  |__--------------------| [___] |
   | ________|___H__/__|_____/[][]~\\_______|       |
@@ -187,7 +187,7 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       }
       case "pwd": return "/home/guest/hand";
       case "whoami": return "guest";
-      case "hostname": return "hand.xibe.ai";
+      case "hostname": return "handterm.org";
       case "date": return new Date().toString();
       case "echo": return arg;
       case "history": return <div>{[...hist.current].reverse().map((h, i) => <div key={i}><span className="faint">{String(i + 1).padStart(4)}</span>  {h}</div>)}</div>;
@@ -195,8 +195,8 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       case "benchmarks": go("/benchmarks/"); return null;
       case "changelog": case "releases": go("/releases/"); return null;
       case "curl": case "wget":
-        try { await navigator.clipboard.writeText("curl hand.xibe.ai"); } catch {}
-        return <span>in a terminal: <span className="f2">curl hand.xibe.ai</span> <span className="faint">(copied)</span></span>;
+        try { await navigator.clipboard.writeText("curl handterm.org"); } catch {}
+        return <span>in a terminal: <span className="f2">curl handterm.org</span> <span className="faint">(copied)</span></span>;
       case "sudo": return fail(<span className="f1">guest is not in the sudoers file. This incident will be reported.</span>);
       case "rm": return fail(<span className="f3">hand would have shown you that paste first, flagged. (Also: this is a web page.)</span>);
       case "exit": case "logout": case ":q": case ":wq": case "q":
@@ -210,7 +210,7 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
       return <span className="faint">↑ {c}&apos;s output is up the page; took you there. <button className="run" data-run="back">back to the prompt</button></span>;
     }
     if (c === "back") { moved.current = false; return undefined; }
-    return fail(<span className="f1">hand.xibe.ai: command not found: {c0}</span>, 127);
+    return fail(<span className="f1">handterm.org: command not found: {c0}</span>, 127);
   }, [cur, def, fx, go, jump, version, date]);
 
   const run = useCallback(async (text: string) => {

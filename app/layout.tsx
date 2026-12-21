@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <p className="desk-note">
           hand {release.version} · MIT · <a href={site.github}>github.com/1ay1/hand</a> · this page is a hand window
-          drawn in HTML; in a real terminal, <span className="f2">curl hand.xibe.ai</span>
+          drawn in HTML; in a real terminal, <span className="f2">curl handterm.org</span>
         </p>
         <WinState />
         <Hints />

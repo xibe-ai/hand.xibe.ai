@@ -1,4 +1,4 @@
-# hand.xibe.ai: the hand website, a folder of static files built by Next.js
+# handterm.org: the hand website, a folder of static files built by Next.js
 # (output: export). Installed by deploy/deploy.sh.
 
 # The terminal edition: curl, wget, HTTPie and friends get each page as ANSI
@@ -13,7 +13,7 @@ map $http_user_agent $hand_term {
 server {
     listen 80;
     listen [::]:80;
-    server_name hand.xibe.ai;
+    server_name handterm.org;
     root /var/www/hand.xibe.ai;
 
     location /.well-known/acme-challenge/ {
@@ -39,20 +39,20 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name hand.xibe.ai;
+    server_name handterm.org;
 
-    # The *.xibe.ai wildcard certificate (certbot cert-name "xibe.ai").
-    ssl_certificate     /etc/letsencrypt/live/xibe.ai/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/xibe.ai/privkey.pem;
+    # The handterm.org + *.handterm.org certificate (certbot cert-name "handterm.org").
+    ssl_certificate     /etc/letsencrypt/live/handterm.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/handterm.org/privkey.pem;
     ssl_session_timeout 1d;
-    ssl_session_cache shared:HandXibeSSL:10m;
+    ssl_session_cache shared:HandtermSSL:10m;
     ssl_session_tickets off;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_prefer_server_ciphers off;
 
     root /var/www/hand.xibe.ai;
     index index.html;
-    access_log /var/log/nginx/hand.xibe.ai.access.log;
+    access_log /var/log/nginx/handterm.org.access.log;
 
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     add_header X-Content-Type-Options nosniff always;
@@ -109,4 +109,74 @@ server {
         try_files $uri $uri/ $uri.html =404;
     }
     error_page 404 /404.html;
+}
+
+# The old home and www: browsers are sent to https://handterm.org; curl and
+# friends still get the terminal edition on hand.xibe.ai, so old commands work.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.handterm.org;
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://handterm.org$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.handterm.org;
+    ssl_certificate     /etc/letsencrypt/live/handterm.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/handterm.org/privkey.pem;
+    return 301 https://handterm.org$request_uri;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name hand.xibe.ai;
+    root /var/www/hand.xibe.ai;
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location /t/ {
+        types { }
+        default_type "text/plain; charset=utf-8";
+        expires -1;
+        try_files $uri =404;
+    }
+    location / {
+        if ($hand_term) {
+            rewrite ^/?$ /t/index.ansi last;
+            rewrite ^/(.*?)/?$ /t/$1/index.ansi last;
+        }
+        return 301 https://handterm.org$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name hand.xibe.ai;
+    ssl_certificate     /etc/letsencrypt/live/xibe.ai/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/xibe.ai/privkey.pem;
+    root /var/www/hand.xibe.ai;
+    location /t/ {
+        types { }
+        default_type "text/plain; charset=utf-8";
+        expires -1;
+        try_files $uri =404;
+    }
+    location / {
+        if ($hand_term) {
+            rewrite ^/?$ /t/index.ansi last;
+            rewrite ^/(.*?)/?$ /t/$1/index.ansi last;
+        }
+        return 301 https://handterm.org$request_uri;
+    }
 }

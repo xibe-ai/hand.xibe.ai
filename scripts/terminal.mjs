@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The terminal edition: what `curl hand.xibe.ai` prints. Built from the same
+// The terminal edition: what `curl handterm.org` prints. Built from the same
 // lib/generated/*.json the web pages use (run after prepare.mjs), written to
 // public/t/<page>/index.ansi; nginx hands these to curl, wget and friends
 // (deploy/hand.xibe.ai.nginx). 24-bit colour, OSC 8 links, 80 columns.
@@ -97,7 +97,7 @@ function home() {
   const loss = rows.filter((r) => !r.won);
   L.push(`  ${dim(`Fastest at ${words[wins]} of ${words[total]} workloads against ${words[others]} other terminals.`)}`);
   for (const l of loss) L.push(`  ${dim("The one it isn't:")} ${l.name} ${faint(`(hand ${l.hand} ms, ${l.next} ${l.nextV} ms)`)}`);
-  L.push(`  ${dim("Every number:")} ${teal("curl hand.xibe.ai/benchmarks")}`);
+  L.push(`  ${dim("Every number:")} ${teal("curl handterm.org/benchmarks")}`);
   L.push("");
   L.push(rule(`${schemes.count} colour schemes; a few`));
   L.push("");
@@ -120,9 +120,9 @@ function home() {
   L.push("");
   L.push(rule("elsewhere"));
   L.push("");
-  L.push(`  ${pad(dim("web"), 9)}${link("https://hand.xibe.ai")}   ${faint("(open it in a browser for the glass)")}`);
+  L.push(`  ${pad(dim("web"), 9)}${link("https://handterm.org")}   ${faint("(open it in a browser for the glass)")}`);
   L.push(`  ${pad(dim("source"), 9)}${link("https://github.com/1ay1/hand")}   ${faint("MIT")}`);
-  L.push(`  ${pad(dim("notes"), 9)}${teal("curl hand.xibe.ai/releases")}`);
+  L.push(`  ${pad(dim("notes"), 9)}${teal("curl handterm.org/releases")}`);
   L.push("");
   return L;
 }
@@ -145,7 +145,7 @@ function benchmarks() {
   for (const o of order) L.push(`  ${pad(o.name === "hand" ? b(teal(o.name)) : dim(o.name), 11)}${o.name === "hand" ? b(teal(o.g.toFixed(2))) : o.g.toFixed(2)}`);
   L.push("");
   L.push(`  ${dim("Method, machine, and how to run it yourself:")}`);
-  L.push(`  ${link("https://hand.xibe.ai/benchmarks/")}`);
+  L.push(`  ${link("https://handterm.org/benchmarks/")}`);
   L.push(`  ${link("https://github.com/1ay1/hand/blob/main/docs/benchmarks.md")}`);
   L.push("");
   return L;
@@ -181,7 +181,7 @@ function releases() {
   return L;
 }
 
-const notFound = () => [...head(), `  ${dim("404: no such page.")} ${teal("curl hand.xibe.ai")}`, ""];
+const notFound = () => [...head(), `  ${dim("404: no such page.")} ${teal("curl handterm.org")}`, ""];
 
 const pages = { "": home, benchmarks, releases, "404": notFound };
 for (const [p, make] of Object.entries(pages)) {

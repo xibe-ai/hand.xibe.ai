@@ -1,4 +1,4 @@
-# hand.xibe.ai
+# handterm.org
 
 The website of [hand](https://github.com/1ay1/hand): a terminal, and only a
 terminal. Next.js 15 with `output: "export"`, the same as
@@ -51,10 +51,10 @@ Commands type themselves out as they scroll in; the text is all in the HTML.
 - Every colour is the scheme's (`lib/theme.ts`: paper, ink, cursor, selection,
   the 16 ANSI colours) and the window's glass is the look's. Both are
   remembered; an inline script puts them back before first paint.
-- `curl hand.xibe.ai` (also `/benchmarks`, `/releases`) prints the page as
+- `curl handterm.org` (also `/benchmarks`, `/releases`) prints the page as
   24-bit ANSI text. `scripts/terminal.mjs` writes it to `public/t/` from the
   same data; nginx serves it to curl, wget, HTTPie and friends, over http
-  too, so a bare `curl hand.xibe.ai` works.
+  too, so a bare `curl handterm.org` works.
 
 ## Develop
 
@@ -84,5 +84,5 @@ sudo systemctl daemon-reload && sudo systemctl enable --now hand-site-deploy.tim
 bash ~/.cache/hand-site/repo/deploy/autodeploy.sh
 ```
 
-DNS: `hand.xibe.ai` is an A record to the box, proxied by Cloudflare; TLS is
+DNS: `handterm.org` (and `www`) is an A record to the box, proxied by Cloudflare; TLS is
 the `*.xibe.ai` wildcard certificate.

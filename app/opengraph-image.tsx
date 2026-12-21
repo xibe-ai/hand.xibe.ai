@@ -91,7 +91,7 @@ export default function OpengraphImage() {
               })}
             </div>
             <div style={{ display: "flex", marginTop: 18, fontSize: 17, color: faint }}>
-              {`# fastest at ${f.wins} of vtebench's ${f.total} workloads · hand.xibe.ai`}
+              {`# fastest at ${f.wins} of vtebench's ${f.total} workloads · handterm.org`}
             </div>
           </div>
         </div>

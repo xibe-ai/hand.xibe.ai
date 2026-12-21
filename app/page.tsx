@@ -50,7 +50,7 @@ function Fetch() {
     <div className="fetch">
       <Art />
       <div className="fetch-info">
-        <div><b className="acc">guest</b>@<b className="acc">hand.xibe.ai</b></div>
+        <div><b className="acc">guest</b>@<b className="acc">handterm.org</b></div>
         <div className="faint">──────────────────</div>
         {rows.map(([k, v]) => (
           <div key={k} className="kv"><b className="acc">{k}</b><span>{v}</span></div>
@@ -320,7 +320,7 @@ export default function Home() {
             <a href="https://xibe.ai">xibe</a> <span className="faint">the agent harness</span> ·{" "}
             <a href="https://zero.xibe.ai">zero</a> <span className="faint">persistent tabs</span>
           </span>
-          <span className="acc b">terminal</span><span><span className="f2">curl hand.xibe.ai</span> <span className="faint">this page, as ANSI text</span></span>
+          <span className="acc b">terminal</span><span><span className="f2">curl handterm.org</span> <span className="faint">this page, as ANSI text</span></span>
         </div>
       </Block>
     </>
