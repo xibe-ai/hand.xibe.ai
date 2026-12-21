@@ -59,7 +59,7 @@ main() {
     fi
     log "building site ${sha:0:7} for hand ${hand_sha:0:7} ($hand_tag)"
     if bash "$PROJECT/deploy/deploy.sh" >>"$LOG" 2>&1 || { log "deploy failed, retrying once"; bash "$PROJECT/deploy/deploy.sh" >>"$LOG" 2>&1; }; then
-      log "deploy OK: https://hand.xibe.ai is at ${sha:0:7} (hand ${hand_sha:0:7}, $hand_tag)"
+      log "deploy OK: https://handterm.org is at ${sha:0:7} (hand ${hand_sha:0:7}, $hand_tag)"
       printf 'LAST_SHA=%s\nLAST_HAND=%s\nLAST_TAG=%s\nLAST_EPOCH=%s\n' "$sha" "$hand_sha" "$hand_tag" "$(date -u +%s)" > "$STATE"
     else
       log "deploy FAILED twice (see $LOG)"

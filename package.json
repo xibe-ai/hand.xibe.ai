@@ -2,7 +2,7 @@
   "name": "hand-site",
   "version": "1.0.0",
   "private": true,
-  "description": "hand.xibe.ai: the website of hand, a terminal and only a terminal.",
+  "description": "handterm.org: the website of hand, a terminal and only a terminal.",
   "scripts": {
     "prepare-data": "node scripts/prepare.mjs",
     "dev": "node scripts/prepare.mjs && node scripts/terminal.mjs && next dev",
