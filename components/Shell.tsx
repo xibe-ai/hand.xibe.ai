@@ -10,6 +10,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { track } from "@/components/Analytics";
+import { findDocs } from "@/components/DocsFind";
 import { EFFECTS, emit, getEffect, onEffect, setEffect, type Effect } from "@/lib/fx";
 import type { Scheme } from "@/lib/site";
 import { findScheme, LOOKS, loadSchemes, resetSession, setLook, setScheme, subscribe, type LookName } from "@/lib/theme";
@@ -36,8 +37,8 @@ __/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__
  |/-=|___|=    ||    ||    ||    |_____/~\\___/
   \\_/      \\O=====O=====O=====O_/      \\_/`;
 
-const FILES = ["README.md", "hand.vibe", "benchmarks.md", "screenshots/", "features/", "changelog/"];
-const DIRS: Record<string, string> = { "~": "/", "~/hand": "/", "/": "/", "..": "/", benchmarks: "/benchmarks/", vtebench: "/benchmarks/", changelog: "/releases/", releases: "/releases/" };
+const FILES = ["README.md", "docs/", "hand.vibe", "benchmarks.md", "screenshots/", "features/", "changelog/"];
+const DIRS: Record<string, string> = { "~": "/", "~/hand": "/", "/": "/", "..": "/", docs: "/docs/", benchmarks: "/benchmarks/", vtebench: "/benchmarks/", changelog: "/releases/", releases: "/releases/" };
 const JUMPS: Record<string, string> = {
   handfetch: "fetch", neofetch: "fetch", fastfetch: "fetch", uname: "get", mpv: "demo", demo: "demo",
   vtebench: "speed", bench: "speed", speed: "speed", fzf: "schemes", schemes: "schemes", tree: "features",
@@ -45,13 +46,15 @@ const JUMPS: Record<string, string> = {
   links: "links",
 };
 const COMMANDS = [
-  "help", "clear", "reset", "colo", "look", "ls", "cat", "cd", "pwd", "whoami", "uname", "date", "echo", "history",
+  "help", "docs", "man", "rg", "clear", "reset", "colo", "look", "ls", "cat", "cd", "pwd", "whoami", "uname", "date", "echo", "history",
   "handfetch", "vtebench", "fzf", "tree", "kitten", "mpv", "gh", "download", "benchmarks", "changelog", "curl", "version", "exit",
   "effect", "hints", "minimap", "cowsay", "sl",
 ];
 
 const Help = () => (
   <div className="cols">
+    <span className="f2">man</span><span>{"{page}"} <span className="faint">read a page of the docs: man ssh; Tab completes. docs lists them</span></span>
+    <span className="f2">rg</span><span>{"{words}"} <span className="faint">or <kbd>/</kbd>: search every doc</span></span>
     <span className="f2">colo</span><span>{"{name|random|default}"} <span className="faint">wear any of hand&apos;s 913 schemes; Tab completes</span></span>
     <span className="f2">look</span><span>{"{solid|glass|frosted|clear}"} <span className="faint">the window, with hand&apos;s numbers</span></span>
     <span className="f2">effect</span><span>{"{" + EFFECTS.join("|") + "}"} <span className="faint">a show at the cursor as you type</span></span>
@@ -62,7 +65,7 @@ const Help = () => (
     <span className="f2">fzf</span><span className="faint">browse the schemes</span>
     <span className="f2">tree</span><span className="faint">what it does</span>
     <span className="f2">gh</span><span className="faint">downloads</span>
-    <span className="f2">cd</span><span>benchmarks · changelog · ~</span>
+    <span className="f2">cd</span><span>docs · benchmarks · changelog · ~</span>
     <span className="f2">ls cat pwd date</span><span className="faint">the usual</span>
     <span className="f2">curl</span><span className="faint">this page, for your terminal</span>
     <span className="f2">clear</span><span className="faint">or Ctrl+L; reset brings it back</span>
@@ -70,7 +73,7 @@ const Help = () => (
   </div>
 );
 
-export function Shell({ def, version, date }: { def: Scheme; version: string; date: string }) {
+export function Shell({ def, version, date, docs }: { def: Scheme; version: string; date: string; docs: [string, string][] }) {
   const [log, setLog] = useState<Entry[]>([]);
   const [line, setLine] = useState("");
   const [menu, setMenu] = useState<{ base: string; items: string[] } | null>(null);
@@ -136,6 +139,12 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
   const go = useCallback((to: string) => { moved.current = true; router.push(to); }, [router]);
 
   const exec = useCallback(async (raw: string): Promise<React.ReactNode | Fail> => {
+    // a page of the docs by its path, its name, its title or the start of one
+    const doc = (name: string) => {
+      const n = name.toLowerCase().replace(/^\.?\/?(docs\/|readme\.md#)/, "").replace(/\.md$|\/$/g, "");
+      const names = ([slug, title]: [string, string]) => [slug, slug.split("/").pop()!, title.toLowerCase()];
+      return n && (docs.find((d) => names(d).includes(n)) ?? docs.find((d) => names(d).some((x) => x.startsWith(n))));
+    };
     const text = raw.trim();
     const [c0, ...args] = text.split(/\s+/);
     const arg = args.join(" ");
@@ -143,7 +152,16 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
     if (c) track("shell-command", { cmd: c.slice(0, 32) });   // what visitors type into the page's shell
     switch (c) {
       case "": return null;
-      case "help": case "man": case "?": return <Help />;
+      case "man": case "glow": {
+        if (!arg) return c === "man" ? <Help /> : <span className="faint">glow: give it a page (docs)</span>;
+        const d = doc(arg);
+        if (!d) return fail(<span className="f1">No manual entry for {arg}. <button className="run" data-run={`rg ${arg}`}>rg {arg}</button></span>, 16);
+        go(`/docs/${d[0]}/`);
+        return null;
+      }
+      case "docs": go("/docs/"); return null;
+      case "rg": case "grep": case "ag": case "search": moved.current = true; findDocs(arg); return null;
+      case "help": case "?": return <Help />;
       case "clear": document.querySelector(".screen")?.classList.add("cleared"); setLog([]); return undefined;
       case "reset": document.querySelector(".screen")?.classList.remove("cleared"); setLog([]); return undefined;
       case "effect": case "fx": {
@@ -171,12 +189,15 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
         setLook(l.name);
         return <span className="faint">opacity {l.opacity * 100}% · blur {l.blur} px · sheen {Math.round(l.sheen * 100)}%</span>;
       }
-      case "ls": case "ll": case "la": return <span>{FILES.map((f) => <span key={f} className={f.endsWith("/") ? "f4 b" : ""}>{f}  </span>)}</span>;
+      case "ls": case "ll": case "la":
+        if (/^(\.\/)?docs\/?$/.test(arg)) return <span>{docs.map(([s]) => <span key={s}><button className="run" data-run={`man ${s}`}>{s}</button>  </span>)}</span>;
+        return <span>{FILES.map((f) => <span key={f} className={f.endsWith("/") ? "f4 b" : ""}>{f}  </span>)}</span>;
       case "cat": case "less": case "bat": {
         if (!arg) return <span className="faint">cat: give it a file (ls)</span>;
         if (/readme/i.test(arg)) { jump("top"); return <span className="faint">↑ at the top</span>; }
         if (/vibe/.test(arg)) { jump("config"); return null; }
         if (/bench/.test(arg)) { go("/benchmarks/"); return null; }
+        { const d = doc(arg); if (d) { go(`/docs/${d[0]}/`); return null; } }
         return fail(<span className="f1">cat: {arg}: No such file or directory</span>);
       }
       case "cd": {
@@ -211,7 +232,7 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
     }
     if (c === "back") { moved.current = false; return undefined; }
     return fail(<span className="f1">handterm.org: command not found: {c0}</span>, 127);
-  }, [cur, def, fx, go, jump, version, date]);
+  }, [cur, def, docs, fx, go, jump, version, date]);
 
   const run = useCallback(async (text: string) => {
     if (text.trim()) hist.current = [text, ...hist.current.filter((h) => h !== text)].slice(0, 100);
@@ -259,7 +280,8 @@ export function Shell({ def, version, date }: { def: Scheme; version: string; da
         pool = ["random", "default", ...all.map((s) => s[0])].filter((n) => n.toLowerCase().startsWith(q));
       } else if (head === "look") pool = LOOKS.map((l) => l.name).filter((n) => n.startsWith(q));
       else if (head === "cd") pool = Object.keys(DIRS).filter((n) => n.startsWith(q));
-      else if (/^(cat|less|bat)$/.test(head)) pool = FILES.filter((n) => n.toLowerCase().startsWith(q));
+      else if (/^(man|glow)$/.test(head)) pool = docs.map((d) => d[0]).filter((n) => n.startsWith(q));
+      else if (/^(cat|less|bat)$/.test(head)) pool = [...FILES, ...docs.map((d) => `docs/${d[0]}`)].filter((n) => n.toLowerCase().startsWith(q));
     }
     if (!pool.length) return;
     if (pool.length === 1) { setLine(base + pool[0] + (sp ? "" : " ")); setMenu(null); return; }

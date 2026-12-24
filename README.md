@@ -14,6 +14,7 @@ build (`scripts/prepare.mjs`), so it can't go stale:
 |---|---|
 | `docs/benchmarks.md` | every number on the site: the stats, the bars, the table, `/benchmarks/` |
 | `docs/releases/*.md` | `/releases/` |
+| `README.md`, `docs/**/*.md` | `/docs/`: a page for every `##` of the README and every file (below) |
 | `include/hand/config/schemes_gen.hpp` | the 913 schemes the site can wear (`public/schemes.json`); Aztec Sunset, hand's default, is the site's |
 | `src/config/settings.cpp` `kLooks` | the four looks' opacity, blur and sheen (copied into `lib/theme.ts`) |
 | `docs/img/*`, `docs/demo.mp4` | screenshots and the film (a 1280-wide web cut, made once per source) |
@@ -55,6 +56,26 @@ Commands type themselves out as they scroll in; the text is all in the HTML.
   24-bit ANSI text. `scripts/terminal.mjs` writes it to `public/t/` from the
   same data; nginx serves it to curl, wget, HTTPie and friends, over http
   too, so a bare `curl handterm.org` works.
+
+## The docs find themselves
+
+`scripts/docs.mjs` reads the hand repo's README and everything under `docs/`.
+Each `## section` of the README is a page (`/docs/ssh/`), and so is each file
+(`docs/design/persistent-tabs.md` is `/docs/design/persistent-tabs/`), so
+writing a doc in the hand repo and pushing it is all it takes; no page is
+named here. Files whose names start with `_` or `.` are left out,
+`docs/benchmarks.md` and `docs/releases/` have pages of their own, and a file
+named like a README section stands in for it.
+
+- Links between docs stay on the site, links to code go to GitHub (into a
+  submodule's own repo), pictures are copied to `/media/docs/`. Heading ids
+  are GitHub's; on a page without headings, points that open with **a bold
+  lead.** are its sections.
+- `/docs/` is a split: the repo's tree (`components/DocsTree.tsx`) beside the
+  page. `/` or Ctrl+K searches every section (`components/DocsFind.tsx`, over
+  `public/docs.json`); at the prompt, `man ssh`, `rg words`, `ls docs`.
+- `curl handterm.org/docs/ssh` prints the same page (`scripts/ansi.mjs`), and
+  `/llms-full.txt` is all of them as markdown.
 
 ## Develop
 

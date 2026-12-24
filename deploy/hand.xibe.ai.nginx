@@ -71,7 +71,7 @@ server {
 
     # (Cache lifetimes use `expires`, not add_header: a location that sets any
     # add_header stops inheriting the security headers above.)
-    location ~ ^/(robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest|schemes\.json)$ {
+    location ~ ^/(robots\.txt|sitemap\.xml|llms\.txt|llms-full\.txt|manifest\.webmanifest|schemes\.json)$ {
         expires 1h;
         try_files $uri =404;
     }

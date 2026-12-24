@@ -7,6 +7,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderer } from "./ansi.mjs";
+import { parse, resolver } from "./docs.mjs";
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GEN = path.join(SITE, "lib", "generated");
@@ -15,6 +17,7 @@ const json = (f) => JSON.parse(fs.readFileSync(path.join(GEN, f), "utf8"));
 const bench = json("bench.json");
 const release = json("release.json");
 const schemes = json("schemes.json");
+const docs = json("docs.json");
 
 // ---- escapes ----------------------------------------------------------------
 const E = "\x1b[";
@@ -122,6 +125,7 @@ function home() {
   L.push("");
   L.push(`  ${pad(dim("web"), 9)}${link("https://handterm.org")}   ${faint("(open it in a browser for the glass)")}`);
   L.push(`  ${pad(dim("source"), 9)}${link("https://github.com/1ay1/hand")}   ${faint("MIT")}`);
+  L.push(`  ${pad(dim("docs"), 9)}${teal("curl handterm.org/docs")}`);
   L.push(`  ${pad(dim("notes"), 9)}${teal("curl handterm.org/releases")}`);
   L.push("");
   return L;
@@ -181,13 +185,53 @@ function releases() {
   return L;
 }
 
+// ---- docs: one page each, from the same markdown the web pages are made of -----
+const WEB = "https://handterm.org";
+const toLink = resolver(docs.links, docs.modules);
+const glow = renderer({
+  b, dim, faint, teal, link, width, site: WEB,
+  head: (s, level) => (level <= 2 ? b(grad(s.replace(/\x1b\[[0-9;]*m/g, ""))) : b(fg(INK, s))),
+});
+const source = `main@${docs.sha.slice(0, 7)}, ${docs.date}`;
+
+function docsHome() {
+  const L = [...head()];
+  L.push(...glow(parse(docs.home, toLink).tokens));
+  const name = Math.max(...docs.pages.map((p) => p.slug.length));
+  for (const dir of [...new Set(docs.pages.map((p) => p.dir))]) {
+    L.push(rule(dir === "README.md" ? "using hand" : `${dir}/`), "");
+    for (const p of docs.pages.filter((p) => p.dir === dir)) {
+      const room = 78 - name - 4;
+      const text = p.desc.length > room ? p.desc.slice(0, room - 1).replace(/\s\S*$/, "") + "…" : p.desc;
+      L.push(`  ${link(WEB + p.href, pad(teal(p.slug), name))}  ${dim(text)}`);
+    }
+    L.push("");
+  }
+  L.push(`  ${dim("read one:")} ${teal("curl handterm.org/docs/ssh")}   ${dim("page it:")} ${teal("curl handterm.org/docs/ssh | less -R")}`);
+  L.push(`  ${faint(`from github.com/1ay1/hand, ${source}`)}`, "");
+  return L;
+}
+
+function docPage(p, i) {
+  const L = ["", `  ${b(grad(p.title))}`, `  ${faint(`${p.file} · ${source}`)}`, ""];
+  L.push(...glow(parse(p, toLink).tokens));
+  const next = docs.pages[i + 1];
+  L.push(`  ${faint("─".repeat(76))}`);
+  L.push(`  ${dim("web")} ${link(WEB + p.href)}`);
+  if (next) L.push(`  ${dim("next")} ${teal(`curl handterm.org${next.href.replace(/\/$/, "")}`)}`);
+  L.push("");
+  return L;
+}
+
 const notFound = () => [...head(), `  ${dim("404: no such page.")} ${teal("curl handterm.org")}`, ""];
 
-const pages = { "": home, benchmarks, releases, "404": notFound };
+fs.rmSync(OUT, { recursive: true, force: true });   // a doc that is gone is gone here too
+const pages = { "": home, benchmarks, releases, docs: docsHome, "404": notFound };
+docs.pages.forEach((p, i) => { pages[`docs/${p.slug}`] = () => docPage(p, i); });
 for (const [p, make] of Object.entries(pages)) {
   const dir = path.join(OUT, p);
   fs.mkdirSync(dir, { recursive: true });
   const text = make().join("\n").replace(/\n{3,}/g, "\n\n") + `${E}0m\n`;
   fs.writeFileSync(path.join(dir, "index.ansi"), text);
 }
-console.log("terminal:", Object.keys(pages).map((p) => `/t/${p}${p ? "/" : ""}index.ansi`).join(" "));
+console.log("terminal:", Object.keys(pages).length, "pages");

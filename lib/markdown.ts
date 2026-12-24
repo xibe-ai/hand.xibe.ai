@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import MarkdownIt from "markdown-it";
+import { links } from "./docs";
 
 // docs/*.md from the hand repo (copied into lib/generated/docs by
 // scripts/prepare.mjs), rendered at build. Links into the repo (docs/...,
@@ -9,11 +10,6 @@ const DOCS = path.join(process.cwd(), "lib", "generated", "docs");
 const GH = "https://github.com/1ay1/hand/blob/main/";
 
 const md = new MarkdownIt({ html: true, linkify: true, typographer: false });
-
-const local: Record<string, string> = {
-  "docs/benchmarks.md": "/benchmarks/",
-  "benchmarks.md": "/benchmarks/",
-};
 
 md.core.ruler.push("hand_links", (state) => {
   for (const tok of state.tokens) {
@@ -25,7 +21,7 @@ md.core.ruler.push("hand_links", (state) => {
         continue;
       }
       const clean = href.replace(/^\.\//, "");
-      ch.attrSet("href", local[clean] ?? GH + (clean.startsWith("docs/") || clean.includes("/") ? clean : "docs/" + clean));
+      ch.attrSet("href", links[clean] ?? links["docs/" + clean] ?? GH + (clean.startsWith("docs/") || clean.includes("/") ? clean : "docs/" + clean));
     }
   }
 });

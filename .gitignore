@@ -9,6 +9,7 @@ tsconfig.tsbuildinfo
 lib/generated/
 public/media/
 public/schemes.json
+public/docs.json
 public/logo.svg
 public/t/
 app/icon.png

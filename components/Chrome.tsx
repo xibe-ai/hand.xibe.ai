@@ -98,6 +98,7 @@ export function TopBar({ def, tag }: { def: Scheme; tag: string }) {
 
 const TABS = [
   ["/", "~/hand"],
+  ["/docs/", "docs"],
   ["/benchmarks/", "vtebench"],
   ["/releases/", "changelog"],
 ] as const;

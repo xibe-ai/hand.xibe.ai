@@ -5,6 +5,7 @@
 //   CMakeLists.txt                     the version
 //   docs/benchmarks.md                 the vtebench table (every number on the site)
 //   docs/releases/*.md                 the release notes
+//   README.md, docs/**/*.md            the docs (scripts/docs.mjs) -> public/docs.json, the search
 //   include/hand/config/schemes_gen.hpp the 913 colour schemes -> public/schemes.json
 //   docs/img/*, docs/demo.mp4          screenshots and the film -> public/media/
 //   res/wordmark.svg                   the landscape logo -> public/logo.svg
@@ -21,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectDocs } from "./docs.mjs";
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const GEN = path.join(SITE, "lib", "generated");
@@ -29,7 +31,7 @@ const CACHE = path.join(SITE, ".cache");
 for (const d of [GEN, path.join(GEN, "docs"), MEDIA, CACHE, path.join(SITE, "app")]) fs.mkdirSync(d, { recursive: true });
 const say = (...a) => console.log("prepare:", ...a);
 
-const NEEDED = ["CMakeLists.txt", "docs", "include/hand/config/schemes_gen.hpp", "res/linux/hand.png", "res/wordmark.svg"];
+const NEEDED = ["CMakeLists.txt", "README.md", ".gitmodules", "docs", "include/hand/config/schemes_gen.hpp", "res/linux/hand.png", "res/wordmark.svg"];
 function handRepo() {
   if (process.env.HAND_REPO) return path.resolve(process.env.HAND_REPO);
   const dir = path.join(CACHE, "hand");
@@ -182,6 +184,23 @@ fs.mkdirSync(path.join(GEN, "docs", "releases"), { recursive: true });
 copy(path.join(REPO, "docs", "benchmarks.md"), path.join(GEN, "docs", "benchmarks.md"));
 for (const f of fs.readdirSync(path.join(REPO, "docs", "releases")))
   if (f.endsWith(".md")) copy(path.join(REPO, "docs", "releases", f), path.join(GEN, "docs", "releases", f));
+
+// ---- the docs: every section of the README, every file under docs/ --------------
+{
+  const pics = path.join(MEDIA, "docs");
+  fs.rmSync(pics, { recursive: true, force: true });
+  const image = (p) => {
+    const name = p.replace(/^docs\/(img\/)?/, "").replace(/\//g, "-");
+    fs.mkdirSync(pics, { recursive: true });
+    copy(path.join(REPO, p), path.join(pics, name));
+    return `/media/docs/${name}?v=${sha(path.join(REPO, p))}`;
+  };
+  const { search, ...docs } = collectDocs(REPO, { image, say });
+  const git = (...a) => execFileSync("git", ["-C", REPO, ...a]).toString().trim();
+  write("docs.json", { ...docs, sha: git("rev-parse", "HEAD"), date: git("log", "-1", "--format=%cs") });
+  fs.writeFileSync(path.join(SITE, "public", "docs.json"), JSON.stringify(search));
+  say("docs", docs.pages.length, "pages,", search.length, "sections to search");
+}
 
 // ---- releases ----------------------------------------------------------------
 // The notes in the repo are the source of truth; GitHub adds the files and sizes.

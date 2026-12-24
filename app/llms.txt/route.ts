@@ -1,3 +1,4 @@
+import { pages } from "@/lib/docs";
 import { bench, benchFacts, release, site, word } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -35,6 +36,12 @@ export function GET() {
     `- [Home](${site.url}/)`,
     `- [Benchmarks](${site.url}/benchmarks/)`,
     `- [Release notes](${site.url}/releases/)`,
+    ``,
+    `## Docs`,
+    ``,
+    `All of them in one file: ${site.url}/llms-full.txt`,
+    ``,
+    ...pages.map((d) => `- [${d.title}](${site.url}${d.href}): ${d.desc}`),
     ``,
   ];
   return new Response(lines.join("\n"), { headers: { "content-type": "text/plain; charset=utf-8" } });

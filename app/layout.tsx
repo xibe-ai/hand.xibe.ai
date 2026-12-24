@@ -3,12 +3,14 @@ import { JetBrains_Mono } from "next/font/google";
 import "./site.css";
 import { Analytics, UMAMI_ID, UMAMI_SRC } from "@/components/Analytics";
 import { Tabs, TopBar } from "@/components/Chrome";
+import { DocsCopy, DocsFind } from "@/components/DocsFind";
 import { Fx } from "@/components/Fx";
 import { Hints } from "@/components/Hints";
 import { Scrollbar } from "@/components/Scrollbar";
 import { Shell } from "@/components/Shell";
 import { TypeOnView } from "@/components/TypeOnView";
 import { WinState } from "@/components/Window";
+import { pages } from "@/lib/docs";
 import { release, schemes, site, type Scheme } from "@/lib/site";
 import { BOOT, cssVars, DEFAULT_LOOK, DEFAULT_SCHEME, lookVars, schemeVars } from "@/lib/theme";
 
@@ -121,7 +123,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Tabs />
           <main className="screen">
             {children}
-            <Shell def={def} version={release.version} date={release.date ?? ""} />
+            <Shell def={def} version={release.version} date={release.date ?? ""} docs={pages.map((p) => [p.slug, p.title])} />
           </main>
           <Scrollbar />
         </div>
@@ -131,6 +133,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </p>
         <WinState />
         <Hints />
+        <DocsFind />
+        <DocsCopy />
         <Fx />
         <TypeOnView />
         <Analytics />

@@ -178,7 +178,7 @@ export default function Home() {
         </p>
         <p className="faint">
           Fastest at {f.wins} of vtebench&apos;s {f.total} workloads against {word(f.others)} other terminals.{" "}
-          <Run c="vtebench">see the numbers</Run>
+          <Run c="vtebench">see the numbers</Run> · <Link href="/docs/">read the docs</Link>
         </p>
       </Block>
 
@@ -308,6 +308,7 @@ export default function Home() {
 
       <Block id="links" cmd="cat LINKS" title="LINKS">
         <div className="kvs">
+          <span className="acc b">docs</span><span><Link href="/docs/">handterm.org/docs</Link> <span className="faint">everything it does, and how it is built</span></span>
           <span className="acc b">source</span><span><a href={site.github}>github.com/1ay1/hand</a> <span className="faint">MIT</span></span>
           <span className="acc b">built on</span>
           <span>
