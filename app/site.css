@@ -37,6 +37,12 @@ kbd { color: var(--c6); }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: fixed; left: 8px; top: -60px; z-index: 100; padding: 0.3em 1.2ch; border-radius: 4px; text-decoration: none; background: var(--accent); color: var(--on-accent); }
+.skip:focus { top: 4px; color: var(--on-accent); }
+/* a command you can take with you: click and it is on the clipboard */
+.clip { background: none; border: 0; padding: 0; cursor: copy; text-decoration: underline dotted; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+.clip:hover { color: var(--accent); }
+.clip[data-done]::after { content: "  ✓ copied"; color: var(--faint); }
 
 /* the sixteen colours, bold, dim */
 .f0 { color: var(--c0); } .f1 { color: var(--c1); } .f2 { color: var(--c2); } .f3 { color: var(--c3); }
@@ -69,7 +75,7 @@ button { font: inherit; color: inherit; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: var(--bar-h);
   display: flex; align-items: center; gap: 18px; padding: 0 0 0 14px;
   font-size: 12px; color: #d7dbe0;
-  background: rgba(8, 9, 12, 0.55);
+  background: rgba(8, 9, 12, calc(0.55 + var(--light, 0) * 0.33));
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -77,7 +83,32 @@ button { font: inherit; color: inherit; }
 .top a:hover { color: #fff; }
 .top-app { display: flex; align-items: center; gap: 8px; }
 .top-app img { display: block; image-rendering: pixelated; }
-.top-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #9aa2ab; text-align: center; }
+.top-title {
+  flex: 0 1 auto; min-width: 0; margin: 0 auto; display: flex; gap: 1ch; height: 100%; align-items: center;
+  border: 0; padding: 0 1.5ch; background: none; cursor: pointer; color: #9aa2ab; white-space: nowrap;
+}
+.top-title > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.top-title:hover, .top-title[aria-expanded="true"], .top-title:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.06); outline: 0; }
+.top-caret { opacity: 0.7; }
+/* the title's list: every prompt on the page */
+.jump {
+  position: absolute; top: calc(var(--bar-h) + 6px); left: 50%; transform: translateX(-50%); z-index: 60;
+  width: min(62ch, calc(100vw - 16px)); max-height: min(72vh, 46em); overflow-y: auto; overscroll-behavior: contain; padding: 6px;
+  border-radius: 9px; background: var(--paper); color: var(--ink); font-size: 13px;
+  box-shadow: 0 0 0 1px var(--rule), 0 30px 80px -20px rgba(0, 0, 0, 0.85); animation: jump-in 0.12s ease-out;
+}
+@keyframes jump-in { from { opacity: 0; transform: translateX(-50%) translateY(-4px); } }
+.jump button {
+  display: block; width: 100%; padding: 0.22em 1.2ch; border: 0; border-radius: 5px; background: none; cursor: pointer; text-align: left;
+  color: var(--dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.jump button:hover, .jump button:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); outline: 0; }
+.jump button.on { color: var(--accent); font-weight: 700; box-shadow: inset 2px 0 0 var(--accent); }
+.jump button.sub { padding-left: 4ch; }
+.jump-p { color: var(--c2); font-weight: 700; }
+.jump .sub .jump-p { color: var(--faint); font-weight: 400; }
+.jump-keys { margin-top: 6px; padding: 0.4em 1.2ch 0.15em; border-top: 1px solid var(--rule); color: var(--faint); font-size: 0.9em; }
+.top .top-get { color: #fff; font-weight: 700; }
 .top-right { display: flex; align-items: stretch; height: 100%; }
 .top-seg {
   display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; background: none; cursor: pointer;
@@ -141,6 +172,13 @@ button { font: inherit; color: inherit; }
    the tab bar, but the wallpaper's colours don't wash out the words */
 .screen { background: rgba(var(--paper-rgb), 0.42); }
 .screen.cleared > :not(.shell) { display: none; }
+/* nothing a command prints may widen the page: on a phone that would slide
+   the window out from under its own bar */
+.screen { overflow-x: clip; }
+.cols > span, .kvs > span { min-width: 0; overflow-wrap: anywhere; }
+/* a tab you switch to is already there: it slides in, as hand's tabs do */
+@keyframes tab-in { from { opacity: 0; transform: translateY(7px); } }
+.screen.tab-in > :not(.shell), .screen.page-in .docs-page > * { animation: tab-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 
 /* ------------------------------------------- the scrollbar: hand's minimap */
 /* the browser's own is gone; inner scrollers get a slim one in the scheme */
@@ -167,7 +205,7 @@ html::-webkit-scrollbar { display: none; }
 @media print { .sb { display: none; } }
 /* ------------------------------------------------- the window's three buttons */
 html.win-max .win { width: 100%; margin-top: var(--bar-h); border-radius: 0; }
-html.win-max .tabs, html.win-max .tab:first-child { border-radius: 0; }
+html.win-max .tabs, html.win-max .tab:first-child, html.win-max .screen { border-radius: 0; }
 html.win-max .ctl .ctl-x:hover { border-radius: 0; }
 .win { transition: background-color 0.5s ease, width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.35s; }
 body.win-out-min .win { animation: to-dock 0.42s cubic-bezier(0.5, 0, 0.75, 0) forwards; transform-origin: 50% 100vh; }
@@ -288,16 +326,33 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 .live input::placeholder { color: var(--faint); opacity: 0.7; }
 .live.focus input::placeholder { opacity: 0.35; }
 .shell .blk { margin-bottom: 14px; }
+.live-back { flex: none; margin-left: 2ch; padding: 0; border: 0; background: none; cursor: pointer; color: var(--faint); font-size: 0.86em; white-space: nowrap; }
+.live-back:hover { color: var(--ink); }
+.try { display: flex; flex-wrap: wrap; gap: 0.1em 2.2ch; margin: 12px 0 0; font-size: 0.95em; }
+.try .run { color: var(--dim); text-decoration-color: var(--faint); white-space: nowrap; }
+.try .run:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .shell .menu { display: flex; flex-wrap: wrap; gap: 0 2.5ch; margin-top: 6px; max-height: 12em; overflow: auto; }
 .shell .menu .run { text-decoration: none; color: var(--dim); }
 .shell .menu .run:hover { color: var(--accent); }
 .cols { display: grid; grid-template-columns: max-content 1fr; gap: 0 3ch; }
-.art-pre { margin: 0; color: var(--ink); line-height: 1.25; font-feature-settings: "calt" off, "liga" off; }
+.art-pre { margin: 0; max-width: 100%; overflow-x: auto; color: var(--ink); line-height: 1.25; font-feature-settings: "calt" off, "liga" off; }
 .sl { overflow: hidden; container-type: inline-size; max-height: 14em; animation: shut 0.3s 7s forwards; }
 .sl pre { margin: 0; width: max-content; line-height: 1.2; color: var(--c3); animation: sl 7s linear forwards; font-feature-settings: "calt" off, "liga" off; }
 @keyframes sl { from { transform: translateX(100cqw); } to { transform: translateX(-100%); } }
 @keyframes shut { to { max-height: 0; } }
 .motd { margin: 0 0 14px; font-size: 0.9em; }
+.motd p { margin: 0; }
+.motd .run { color: inherit; text-decoration-color: var(--faint); }
+.motd .run:hover { color: var(--accent); }
+.coarse { display: none; }
+@media (pointer: coarse) {
+  .fine { display: none; } .coarse { display: inline; } .jump-keys { display: none; }
+  /* finger-sized */
+  .jump button { padding: 0.55em 1.2ch; }
+  .try { gap: 0 2.4ch; }
+  .try .run, .motd .run { padding: 0.45em 0; }
+  .mpv-btn { padding: 0.5em 0; }
+}
 
 /* ---------------------------------------------------------------- README */
 .dh {
@@ -319,7 +374,7 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 1em 3ch; margin-top: 0.7em; }
 .get-btn {
-  display: inline-flex; gap: 2ch; align-items: baseline; padding: 0.5em 1.8ch; border-radius: 4px; text-decoration: none; font-weight: 700;
+  display: inline-flex; gap: 2ch; align-items: baseline; padding: 0.5em 1.8ch; border: 0; border-radius: 4px; text-decoration: none; font-weight: 700; cursor: pointer;
   background: var(--accent); color: var(--on-accent);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 10px 40px -12px var(--accent);
 }
@@ -327,8 +382,47 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 .get-sz { font-weight: 400; opacity: 0.75; }
 
 /* -------------------------------------------------------------------- demo */
-.frame { max-width: 1040px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin: 6px 0 8px; background: #000; }
+.frame { position: relative; max-width: 1040px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin: 6px 0 8px; background: #000; }
 .frame video { width: 100%; height: auto; }
+/* mpv, in a terminal: the film, and its status line under it */
+.mpv { max-width: 1040px; margin: 6px 0 8px; }
+.mpv .frame { margin: 0; border-radius: 6px 6px 0 0; }
+.mpv video { cursor: pointer; }
+.mpv-play {
+  position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; padding: 0.5em 2ch; border: 0; border-radius: 4px; cursor: pointer;
+  font-weight: 700; background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 40px -10px #000;
+}
+.mpv-sz { font-weight: 400; opacity: 0.75; }
+.mpv-osd {
+  display: flex; align-items: center; gap: 2ch; padding: 0.2em 1.5ch; border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 6px 6px;
+  background: rgba(var(--paper-rgb), 0.5); color: var(--dim); font-size: 0.92em;
+}
+.mpv-t { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mpv-bar { position: relative; flex: 1; min-width: 6ch; height: 1.5em; cursor: pointer; touch-action: none; }
+.mpv-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--rule); }
+.mpv-bar i { position: absolute; left: 0; top: 50%; width: 0; height: 2px; margin-top: -1px; background: var(--accent); }
+.mpv-bar i::after { content: ""; position: absolute; right: -3px; top: -4px; width: 6px; height: 10px; border-radius: 1px; background: var(--accent); }
+.mpv-bar:hover::before { background: var(--faint); }
+.mpv-btn { padding: 0; border: 0; background: none; cursor: pointer; color: var(--c2); white-space: nowrap; }
+.mpv-btn:hover { color: var(--accent); }
+
+/* a quick look at a picture */
+.shots img, .md img { cursor: zoom-in; }
+.look {
+  position: fixed; inset: 0; z-index: 85; display: grid; grid-template-rows: minmax(0, 1fr) auto; cursor: zoom-out;
+  background: rgba(4, 5, 8, 0.84); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: on 0.12s ease-out backwards;
+}
+.look-pan { display: grid; place-items: center; min-height: 0; padding: 3vh 3vw 0; overflow: auto; }
+.look-pan img {
+  width: auto; height: auto; max-width: 94vw; max-height: calc(100vh - 6vh - 3.6em); border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 120px -20px #000; animation: look-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes look-in { from { transform: scale(0.97); opacity: 0; } }
+.look-bar { display: flex; justify-content: center; align-items: baseline; gap: 3ch; padding: 0.7em 2ch 0.9em; color: #d7dbe0; font-size: 0.95em; cursor: default; white-space: nowrap; }
+.look-bar .faint { color: #8a929b; overflow: hidden; text-overflow: ellipsis; }
+.look-keys { display: flex; align-items: baseline; gap: 1ch; }
+.look-keys button { padding: 0 1ch; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 4px; background: none; color: inherit; cursor: pointer; }
+.look-keys button:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---------------------------------------------------------------- vtebench */
 /* a table you can read across: units in the header, numbers right-aligned in
@@ -409,6 +503,8 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 /* -------------------------------------------------------------------- tree */
 .tree .tr { display: grid; grid-template-columns: 4ch 14ch 1fr; margin-bottom: 0.35em; }
 .tree code, .tree kbd { color: var(--c3); }
+.tree .tr a { text-decoration: none; }
+.tree .tr a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em 3ch; margin-top: 0.6em; max-width: 1100px; }
 .shots figure { margin: 0; }
@@ -452,10 +548,13 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 /* ------------------------------------------------------ glow: the markdown */
 .md { max-width: none; }
 /* a terminal wraps a line only at the window's edge, and there at the
-   character cell, not the word: command output does the same. (glow, the
-   markdown pages, word-wraps as glow does -- also only at the edge.) */
-.out > p:not(.strap), .out > div > p, .cmdline code, .ps1 { word-break: break-all; overflow-wrap: anywhere; }
+   character cell: the commands do. What is written to be read (the output's
+   prose, and glow's markdown pages) wraps at the word, as glow does, and on
+   a wide window keeps to a measure the eye can follow back. */
+.cmdline code, .ps1 { word-break: break-all; overflow-wrap: anywhere; }
+.out > p, .out > div > p { overflow-wrap: anywhere; }
 .md p, .md li { overflow-wrap: anywhere; }
+.md > p, .md > div > :is(p, ul, ol, h2, h3, blockquote) { max-width: 104ch; }
 .md h1 {
   display: inline-block; margin: 0.4em 0 0.8em; padding: 0 1ch; font-size: 1em; font-weight: 700;
   background: var(--accent); color: var(--on-accent);
@@ -598,7 +697,13 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
   :root { --fs: 12.5px; --bar-h: 28px; --tabs-h: 34px; }
   .hide-sm { display: none !important; }
   .top { gap: 10px; }
-  .top-title { text-align: left; }
+  .top-title { margin: 0 auto 0 0; padding: 0 0.5ch; }
+  .look-pan { place-items: center start; padding: 2vh 0 0; }
+  .look-pan img { max-width: none; height: min(72vh, 150vw); max-height: none; border-radius: 0; }
+  .look-bar { gap: 2ch; }
+  .kv > span { min-width: 0; overflow-wrap: anywhere; }
+  .live { flex-wrap: wrap; }
+  .live-back { flex-basis: 100%; margin: 0.5em 0 0; padding: 0.3em 0; text-align: left; font-size: 1em; color: var(--c2); }
   .win { width: 100%; margin-top: var(--bar-h); border-radius: 0; }
   .tabs { border-radius: 0; font-size: 12px; overflow-x: auto; }
   .tab { padding: 0 12px; }
@@ -614,6 +719,9 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
   .bt-r > span { padding-left: 1ch; padding-right: 1ch; }
   .top { font-size: 11px; }
   .bars .bar { grid-template-columns: 9ch 1fr 6ch; gap: 1ch; }
+  /* the race's line says more when it ends: its room is kept from the start */
+  .race-head { display: block; }
+  .race-clock { display: block; min-height: calc(2 * var(--lh) * 1em); }
   .shots { grid-template-columns: 1fr; }
   .kvs, .cols { grid-template-columns: 1fr; }
   .kv { grid-template-columns: 9ch 1fr; }
@@ -622,6 +730,7 @@ body.win-min .top-title, body.win-closed .top-title { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .desk span, .pv-cur { animation: none; }
+  .screen.tab-in > *, .screen.page-in .docs-page > *, .jump, .look, .look-pan img { animation: none !important; }
   .blk .c, .blk .out { animation: none !important; opacity: 1 !important; }
   .blk .c::after { display: none; }
   .bars .bar-fill { transition: none !important; }

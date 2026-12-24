@@ -11,10 +11,22 @@ import { track } from "@/components/Analytics";
 
 type Row = [href: string, page: string, heading: string, text: string];
 type Hit = { row: Row; score: number };
+// the front page's own sections, so the search knows the whole site
+const SITE: Row[] = [
+  ["/#download", "download", "", "Download hand: macOS .dmg (Apple silicon, Intel), Windows installer and portable zip (x64, ARM), Linux .deb, .rpm, Arch package and tar.gz (x86_64, arm64). Checksums. Install."],
+  ["/#demo", "demo.mp4", "", "hand in motion: a 52 second video, unedited. Watch the demo."],
+  ["/#speed", "vtebench", "", "Speed: hand against every other terminal on vtebench, workload by workload, and the race. Benchmark, performance, fast."],
+  ["/#schemes", "schemes", "", "Every colour scheme hand ships, previewed live; wear one on this site. Themes, colors, looks: solid, glass, frosted, clear."],
+  ["/#features", "features", "", "What hand does, in one list: glass, type, cursor, motion, floods, gpu, scrolling, panes, minimap, hints, shell, paste guard, find, protocols, keys, platforms."],
+  ["/#shots", "screenshots", "", "Pictures of hand: panes, the minimap, hints, the settings."],
+  ["/#config", "hand.vibe", "", "The config file: every setting as plain text. Configuration."],
+  ["/#build", "build from source", "", "git clone --recursive, cmake, C++26, clang. Compile hand yourself."],
+];
+
 let index: Promise<Row[]> | null = null;
 const load = () => (index ??= fetch("/docs.json").then((r) => {
   if (!r.ok) throw new Error(String(r.status));
-  return r.json() as Promise<Row[]>;
+  return (r.json() as Promise<Row[]>).then((rows) => [...rows, ...SITE]);
 }).catch((e) => { index = null; throw e; }));
 
 /** Opens the search, with words already typed if there are any. */
@@ -181,10 +193,19 @@ export function DocsFind() {
   );
 }
 
-/** The copy buttons in rendered markdown: one listener for all of them. */
+/** The copy buttons in rendered markdown, and any command marked data-clip
+ * (click it and it is on the clipboard): one listener for all of them. */
 export function DocsCopy() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
+      const c = (e.target as HTMLElement | null)?.closest?.<HTMLElement>("[data-clip]");
+      if (c) {
+        navigator.clipboard?.writeText(c.dataset.clip!).then(() => {
+          c.dataset.done = "";
+          setTimeout(() => { delete c.dataset.done; }, 1400);
+        }, () => {});
+        return;
+      }
       const b = (e.target as HTMLElement | null)?.closest?.<HTMLButtonElement>("button[data-copy]");
       const text = b?.parentElement?.querySelector("pre")?.textContent;
       if (!b || !text) return;

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Block, Run } from "@/components/Block";
 import { Copy } from "@/components/Copy";
+import { Demo } from "@/components/Demo";
 import { Get } from "@/components/Get";
 import { LastLogin } from "@/components/LastLogin";
 import { Race } from "@/components/Race";
 import { Schemes } from "@/components/Schemes";
+import { pages } from "@/lib/docs";
 import { bench, benchFacts, fmtSize, iconArt, media, release, schemes, site, word, type Scheme } from "@/lib/site";
 
 const XATTR = "xattr -dr com.apple.quarantine /Applications/hand.app";
@@ -93,24 +95,29 @@ function BenchTable() {
   );
 }
 
-const FEATURES: [string, React.ReactNode][] = [
-  ["glass", "translucent, blurred behind, lit at the rim; four looks or your own"],
-  ["type", "sharp at any size, real ligatures, Nerd Font icons, a picker of every monospace face you have"],
-  ["cursor", <>glides from cell to cell, leaves a soft trail; ripples, pixie dust or fireworks as you type <Run c="effect fireworks">try it</Run></>],
-  ["motion", "tabs slide in, panes open from the edge, new output fades up; all eased, all optional"],
-  ["floods", <><code>cat</code> a huge file of anything, CJK included, and keys still land at once</>],
-  ["gpu", "every frame the display shows, drawn on the GPU (Metal on macOS)"],
-  ["scrolling", "1:1 with the trackpad, coasting out like the system's own, through scrollback of any length"],
-  ["panes", "tabs and splits; the panes you're not in dim, and any pane can zoom to fill the tab"],
-  ["minimap", <>your whole history at the edge; a running build&apos;s newest lines stay in view <span className="faint">(this page&apos;s scrollbar is one: hover it →)</span></>],
-  ["hints", <>every URL, path and git hash on screen gets a label: type it to open or copy <Run c="hints">try it</Run></>],
-  ["shell", "every prompt marked in the gutter, failed ones red; jump prompt to prompt, copy a whole output in one key"],
-  ["paste-guard", <>a risky paste (<code>sudo</code>, <code>rm -rf</code>, <code>curl | sh</code>, control characters) shows you every line first, flagged</>],
-  ["find", "search the scrollback or walk it with vim keys; select and a chip offers copy, find or open"],
-  ["protocols", "kitty graphics and keyboard, sixel, OSC 8 links, OSC 52, OSC 133 prompts, synchronized output, undercurl"],
-  ["keys", <><kbd>⌘T</kbd> <kbd>⌘D</kbd> <kbd>⌘F</kbd> on macOS; <kbd>ctrl+shift+…</kbd> elsewhere, so plain <kbd>ctrl</kbd> always reaches your program</>],
-  ["platforms", "macOS (Metal), Linux (Wayland), Windows (ConPTY): one program on all three"],
+// each feature, what it is, and the page of the docs that says the rest (a
+// page the README no longer has is simply not linked)
+const FEATURES: [string, React.ReactNode, string][] = [
+  ["glass", "translucent, blurred behind, lit at the rim; four looks or your own", "beautiful"],
+  ["type", "sharp at any size, real ligatures, Nerd Font icons, a picker of every monospace face you have", "beautiful"],
+  ["cursor", <>glides from cell to cell, leaves a soft trail; ripples, pixie dust or fireworks as you type <Run c="effect fireworks">try it</Run></>, "beautiful"],
+  ["motion", "tabs slide in, panes open from the edge, new output fades up; all eased, all optional", "beautiful"],
+  ["floods", <><code>cat</code> a huge file of anything, CJK included, and keys still land at once</>, "fast"],
+  ["gpu", "every frame the display shows, drawn on the GPU (Metal on macOS)", "fast"],
+  ["scrolling", "1:1 with the trackpad, coasting out like the system's own, through scrollback of any length", "fast"],
+  ["panes", "tabs and splits you drag anywhere; the panes you're not in dim, and any pane can zoom to fill the tab", "tabs-and-panes-that-move"],
+  ["minimap", <>your whole history at the edge; a running build&apos;s newest lines stay in view <span className="faint">(this page&apos;s scrollbar is one: hover it →)</span></>, "fast"],
+  ["hints", <>every URL, path and git hash on screen gets a label: type it to open or copy <Run c="hints">try it</Run></>, "smart"],
+  ["shell", <>every prompt marked in the gutter, failed ones red; jump prompt to prompt <span className="faint">(here: <kbd>alt+↑</kbd> <kbd>alt+↓</kbd>)</span>, copy a whole output in one key</>, "smart"],
+  ["paste-guard", <>a risky paste (<code>sudo</code>, <code>rm -rf</code>, <code>curl | sh</code>, control characters) shows you every line first, flagged</>, "smart"],
+  ["find", "search the scrollback or walk it with vim keys; select and a chip offers copy, find or open", "smart"],
+  ["ssh", "your hosts in a tab: one login per host, tunnels shown live, a dropped link reconnects by itself", "ssh"],
+  ["keeper", "tabs outlive the window, the ssh link, even a reboot; leave one open on a machine and it is there from the next", "ssh"],
+  ["protocols", "kitty graphics and keyboard, sixel, OSC 8 links, OSC 52, OSC 133 prompts, synchronized output, undercurl", "smart"],
+  ["keys", <><kbd>⌘T</kbd> <kbd>⌘D</kbd> <kbd>⌘F</kbd> on macOS; <kbd>ctrl+shift+…</kbd> elsewhere, so plain <kbd>ctrl</kbd> always reaches your program</>, "keys"],
+  ["platforms", "macOS (Metal), Linux (Wayland), Windows (ConPTY): one program on all three", "install"],
 ];
+const docOf = (slug: string) => pages.find((p) => p.slug === slug)?.href;
 
 const SHOTS = [
   ["panes", "tabs and splits"],
@@ -182,21 +189,17 @@ export default function Home() {
         </p>
       </Block>
 
-      <Block id="fetch" cmd="handfetch" now delay={420}>
-        <Fetch />
+      <Block id="get" cmd="uname -sm" title="uname -sm && download" now delay={420}>
+        <Get assets={release.assets} tag={release.tag} />
       </Block>
 
-      <Block id="get" cmd="uname -sm" title="uname -sm && download" now delay={620}>
-        <Get assets={release.assets} tag={release.tag} />
+      <Block id="fetch" cmd="handfetch" now delay={620}>
+        <Fetch />
       </Block>
 
       {/* ---------------------------------------------------------------- demo */}
       <Block id="demo" cmd="mpv --vo=kitty --loop demo.mp4" title="demo.mp4">
-        <div className="frame">
-          <video src={media.demo} poster={media.demoPoster} autoPlay muted loop playsInline preload="metadata" width={1280} height={738}>
-            <a href={media.demoFull}>Watch hand in motion</a>
-          </video>
-        </div>
+        <Demo src={media.demo} poster={media.demoPoster} full={media.demoFull} />
         <p className="faint">
           52 seconds, unedited, every frame drawn by hand. <a href={media.demoFull}>the sharp original</a>
         </p>
@@ -239,14 +242,14 @@ export default function Home() {
       <Block id="features" cmd="tree features/" title="tree features/">
         <div className="tree">
           <div className="f4 b">features/</div>
-          {FEATURES.map(([k, v], i) => (
+          {FEATURES.map(([k, v, doc], i) => (
             <div key={k} className="tr">
               <span className="faint">{i === FEATURES.length - 1 ? "└── " : "├── "}</span>
-              <span className="f4 b">{k}</span>
+              {docOf(doc) ? <Link className="f4 b" href={docOf(doc)!} title={`${k}: read about it in the docs`}>{k}</Link> : <span className="f4 b">{k}</span>}
               <span className="dim">{v}</span>
             </div>
           ))}
-          <div className="faint">{FEATURES.length} features, 0 sidebars</div>
+          <div className="faint">{FEATURES.length} features, 0 sidebars · each name opens its page of the <Link href="/docs/">docs</Link></div>
         </div>
       </Block>
 
@@ -254,7 +257,7 @@ export default function Home() {
         <div className="shots">
           {SHOTS.map(([k, d]) => (
             <figure key={k}>
-              <img src={media[k]} alt={`hand: ${d}`} loading="lazy" width={1560} height={900} />
+              <img src={media[k]} alt={`hand: ${d}`} loading="lazy" width={1560} height={900} title="click to see it whole" />
               <figcaption><span className="f4">{k}.jpg</span> <span className="faint">{d}</span></figcaption>
             </figure>
           ))}
@@ -271,7 +274,7 @@ export default function Home() {
       </Block>
 
       {/* ------------------------------------------------------------ download */}
-      <Block id="download" cmd={`gh release download ${release.tag} -R 1ay1/hand`} title={`hand ${release.tag}`}>
+      <Block id="download" cmd={`gh release download ${release.tag} -R 1ay1/hand`} title={`download hand ${release.tag}`}>
         <p className="faint">
           # hand {release.version}{release.date ? `, ${release.date}` : ""}. <Link href="/releases/">what&apos;s new</Link>
         </p>
@@ -321,7 +324,7 @@ export default function Home() {
             <a href="https://xibe.ai">xibe</a> <span className="faint">the agent harness</span> ·{" "}
             <a href="https://zero.xibe.ai">zero</a> <span className="faint">persistent tabs</span>
           </span>
-          <span className="acc b">terminal</span><span><span className="f2">curl handterm.org</span> <span className="faint">this page, as ANSI text</span></span>
+          <span className="acc b">terminal</span><span><button type="button" className="clip f2" data-clip="curl handterm.org">curl handterm.org</button> <span className="faint">this page, as ANSI text</span></span>
         </div>
       </Block>
     </>

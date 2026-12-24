@@ -51,11 +51,11 @@ const COMMANDS = [
   "effect", "hints", "minimap", "cowsay", "sl",
 ];
 
-const Help = () => (
+const Help = ({ count }: { count: number }) => (
   <div className="cols">
     <span className="f2">man</span><span>{"{page}"} <span className="faint">read a page of the docs: man ssh; Tab completes. docs lists them</span></span>
     <span className="f2">rg</span><span>{"{words}"} <span className="faint">or <kbd>/</kbd>: search every doc</span></span>
-    <span className="f2">colo</span><span>{"{name|random|default}"} <span className="faint">wear any of hand&apos;s 913 schemes; Tab completes</span></span>
+    <span className="f2">colo</span><span>{"{name|random|default}"} <span className="faint">wear any of hand&apos;s {count} schemes; Tab completes</span></span>
     <span className="f2">look</span><span>{"{solid|glass|frosted|clear}"} <span className="faint">the window, with hand&apos;s numbers</span></span>
     <span className="f2">effect</span><span>{"{" + EFFECTS.join("|") + "}"} <span className="faint">a show at the cursor as you type</span></span>
     <span className="f2">hints</span><span>or <kbd>ctrl+shift+space</kbd> <span className="faint">label every link; type one to open it</span></span>
@@ -70,16 +70,38 @@ const Help = () => (
     <span className="f2">curl</span><span className="faint">this page, for your terminal</span>
     <span className="f2">clear</span><span className="faint">or Ctrl+L; reset brings it back</span>
     <span className="f2">exit</span><span className="faint">close the window (it opens again)</span>
+    <span className="f2"><kbd>alt+↑</kbd> <kbd>alt+↓</kbd></span><span className="faint">jump prompt to prompt, as hand does; <kbd>esc</kbd> here goes back to where you were reading</span>
   </div>
 );
 
-export function Shell({ def, version, date, docs }: { def: Scheme; version: string; date: string; docs: [string, string][] }) {
+// a first few things to run, for whoever has not met the prompt yet
+const TRY = ["help", "colo random", "effect fireworks", "hints", "man ssh", "rg tabs", "vtebench", "download"];
+
+export function Shell({ def, version, date, docs, count }: { def: Scheme; version: string; date: string; docs: [string, string][]; count: number }) {
   const [log, setLog] = useState<Entry[]>([]);
   const [line, setLine] = useState("");
   const [menu, setMenu] = useState<{ base: string; items: string[] } | null>(null);
   const [cur, setCur] = useState<{ scheme: Scheme | null; look: LookName }>({ scheme: def, look: "glass" });
   const [fx, setFx] = useState<Effect>(getEffect());
   const [focus, setFocus] = useState(false);
+  const [away, setAway] = useState(false);   // a key brought you down here from somewhere up the page
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(matchMedia("(pointer: coarse)").matches), []);
+  const from = useRef<number | null>(null);
+  const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // down to the prompt. The page can grow while it glides past (a race
+  // starts, pictures arrive), so look again when it has stopped.
+  const toPrompt = useCallback(() => {
+    const el = box.current;
+    if (!el) return;
+    el.scrollIntoView({ block: "end", behavior: "smooth" });
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
+      const off = el.getBoundingClientRect().bottom - innerHeight;
+      if (off > 2 && off < 400) el.scrollIntoView({ block: "end", behavior: "smooth" });
+    }, 650);
+  }, []);
+  useEffect(() => () => clearTimeout(settle.current), []);
   const hist = useRef<string[]>([]);
   const at = useRef(-1);
   const input = useRef<HTMLInputElement>(null);
@@ -153,7 +175,7 @@ export function Shell({ def, version, date, docs }: { def: Scheme; version: stri
     switch (c) {
       case "": return null;
       case "man": case "glow": {
-        if (!arg) return c === "man" ? <Help /> : <span className="faint">glow: give it a page (docs)</span>;
+        if (!arg) return c === "man" ? <Help count={count} /> : <span className="faint">glow: give it a page (docs)</span>;
         const d = doc(arg);
         if (!d) return fail(<span className="f1">No manual entry for {arg}. <button className="run" data-run={`rg ${arg}`}>rg {arg}</button></span>, 16);
         go(`/docs/${d[0]}/`);
@@ -161,7 +183,7 @@ export function Shell({ def, version, date, docs }: { def: Scheme; version: stri
       }
       case "docs": go("/docs/"); return null;
       case "rg": case "grep": case "ag": case "search": moved.current = true; findDocs(arg); return null;
-      case "help": case "?": return <Help />;
+      case "help": case "?": return <Help count={count} />;
       case "clear": document.querySelector(".screen")?.classList.add("cleared"); setLog([]); return undefined;
       case "reset": document.querySelector(".screen")?.classList.remove("cleared"); setLog([]); return undefined;
       case "effect": case "fx": {
@@ -170,12 +192,12 @@ export function Shell({ def, version, date, docs }: { def: Scheme; version: stri
         setEffect(e);
         return <span className="faint">{e === "none" ? "no show" : e === "fireworks" ? "fireworks: sparks as you type, the show on Enter" : `${e}: now type something`}</span>;
       }
-      case "hints": dispatchEvent(new Event("hand:hints")); return null;
-      case "minimap": dispatchEvent(new Event("hand:minimap")); return null;
+      case "hints": moved.current = true; dispatchEvent(new Event("hand:hints")); return null;
+      case "minimap": moved.current = true; dispatchEvent(new Event("hand:minimap")); return null;
       case "cowsay": return <pre className="art-pre">{cow(arg)}</pre>;
       case "sl": return <div className="sl" aria-label="a steam locomotive"><pre>{TRAIN}</pre></div>;
       case "colo": case "colorscheme": case "theme": {
-        if (!arg) return <span>{cur.scheme?.[0]} <span className="faint">· colo {"{name}"}, Tab completes 913 of them</span></span>;
+        if (!arg) return <span>{cur.scheme?.[0]} <span className="faint">· colo {"{name}"}, Tab completes {count} of them</span></span>;
         if (arg === "default") { resetSession(def); return <span className="faint">back to {def[0]}, hand&apos;s default</span>; }
         const all = await loadSchemes().catch(() => [] as Scheme[]);
         const s = arg === "random" ? all[Math.floor(Math.random() * all.length)] : findScheme(all, arg);
@@ -232,20 +254,30 @@ export function Shell({ def, version, date, docs }: { def: Scheme; version: stri
     }
     if (c === "back") { moved.current = false; return undefined; }
     return fail(<span className="f1">handterm.org: command not found: {c0}</span>, 127);
-  }, [cur, def, docs, fx, go, jump, version, date]);
+  }, [count, cur, def, docs, fx, go, jump, version, date]);
 
-  const run = useCallback(async (text: string) => {
+  const run = useCallback(async (text: string, stay = false) => {
     if (text.trim()) hist.current = [text, ...hist.current.filter((h) => h !== text)].slice(0, 100);
     at.current = -1;
     moved.current = false;
     setLine("");
     setMenu(null);
     const r = await exec(text);
+    if (stay) moved.current = true;
     const entry = isFail(r) ? { cmd: text, out: r.fail, code: r.code ?? 1, at: now() } : r === undefined ? null : { cmd: text, out: r, code: 0, at: now() };
     if (entry) setLog((l) => [...l, entry].slice(-40));
-    if (!moved.current) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "end", behavior: "smooth" }));
-    else input.current?.blur();
-  }, [exec]);
+    if (!moved.current) requestAnimationFrame(toPrompt);
+    else if (!stay) { input.current?.blur(); from.current = null; setAway(false); }
+  }, [exec, toPrompt]);
+
+  // esc: back to where you were reading when a key brought you to the prompt
+  const goBack = useCallback(() => {
+    const y = from.current;
+    from.current = null;
+    setAway(false);
+    clearTimeout(settle.current);
+    if (y !== null) window.scrollTo({ top: y, behavior: "smooth" });
+  }, []);
 
   // Keys typed anywhere go to the prompt; clicks on data-run run.
   useEffect(() => {
@@ -254,17 +286,26 @@ export function Shell({ def, version, date, docs }: { def: Scheme; version: stri
       if (t?.closest?.("input, textarea, select, [contenteditable]")) return;
       if (e.ctrlKey && e.key.toLowerCase() === "l") { e.preventDefault(); void run("clear"); return; }
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || e.key === " ") return;
+      const r = box.current?.getBoundingClientRect();
+      if (r && r.bottom > innerHeight + 40) { from.current = scrollY; setAway(true); }
       input.current?.focus({ preventScroll: true });
-      box.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+      toPrompt();
     };
     const onClick = (e: MouseEvent) => {
       const b = (e.target as HTMLElement)?.closest?.<HTMLElement>("[data-run]");
-      if (b) { e.preventDefault(); void run(b.dataset.run!); }
+      if (!b) return;
+      e.preventDefault();
+      // a scheme or a look changes the whole page: it is seen where you are.
+      // Anything else answers at the prompt, and remembers where you were.
+      const far = (box.current?.getBoundingClientRect().bottom ?? 0) > innerHeight + 40 && !b.closest(".shell");
+      const stay = far && /^(colo|colorscheme|theme|look)\s+\S/.test(b.dataset.run!);
+      if (far && !stay) { from.current = scrollY; setAway(true); }
+      void run(b.dataset.run!, stay);
     };
     addEventListener("keydown", onKey);
     addEventListener("click", onClick);
     return () => { removeEventListener("keydown", onKey); removeEventListener("click", onClick); };
-  }, [run]);
+  }, [run, toPrompt]);
 
   const complete = async () => {
     const m = line.match(/^(\S*)(\s+)?(.*)$/)!;
@@ -300,7 +341,7 @@ export function Shell({ def, version, date, docs }: { def: Scheme; version: stri
       const h = hist.current;
       at.current = Math.max(-1, Math.min(h.length - 1, at.current + (e.key === "ArrowUp" ? 1 : -1)));
       setLine(at.current < 0 ? "" : h[at.current]);
-    } else if (e.key === "Escape") { setMenu(null); input.current?.blur(); }
+    } else if (e.key === "Escape") { setMenu(null); input.current?.blur(); goBack(); }
     else if (e.key === "c" && e.ctrlKey) { e.preventDefault(); setLog((l) => [...l, { cmd: line + "^C", out: null, code: 130, at: now() }]); setLine(""); }
   };
 
@@ -335,14 +376,25 @@ export function Shell({ def, version, date, docs }: { def: Scheme; version: stri
           autoComplete="off"
           autoCorrect="off"
           aria-label="type a command: help lists them"
-          placeholder="type help, or just start typing"
+          placeholder={touch ? "tap to type, or tap a command below" : "type help, or just start typing"}
         />
         </span>
+        {away && (
+          <button type="button" className="live-back" onClick={goBack}>
+            <span className="fine"><kbd>esc</kbd> back to where you were</span><span className="coarse">↑ back to where you were</span>
+          </button>
+        )}
       </label>
       {menu && (
         <div className="menu">
           {menu.items.map((m) => <button key={m} className="run" onClick={() => { setLine(menu.base + m); setMenu(null); input.current?.focus(); }}>{m}</button>)}
         </div>
+      )}
+      {!menu && (
+        <p className="try faint">
+          try{" "}
+          {TRY.map((c) => <button key={c} type="button" className="run" data-run={c}>{c}</button>)}
+        </p>
       )}
     </div>
   );

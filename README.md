@@ -35,9 +35,24 @@ crosses the line), `fzf` over every scheme (`components/Schemes.tsx`),
 `tree features/`, `kitten icat`, `cat hand.vibe`, `gh release download`.
 Commands type themselves out as they scroll in; the text is all in the HTML.
 
+- Nobody waits for the show (`components/TypeOnView.tsx`). The typing is for
+  a reader arriving at reading speed: a jump (a #link, the minimap, End, a
+  command), a flick over 3000 px/s, a page seen before and a tab switched to
+  show what is there at once, and a tab slides in as hand's do.
+- The bar's title is the command in view; click it for every prompt on the
+  page. alt+↑ / alt+↓ (and hand's own ctrl+shift+z / x) walk them, prompt to
+  prompt, and the tab you are in goes back to its top (`components/Chrome.tsx`).
+- The film (`components/Demo.tsx`) is mpv with its status line: fetched and
+  played when it scrolls into view, stopped when it leaves, waiting for a
+  click under reduced motion or Save-Data. Pictures open whole on a click
+  (`components/Look.tsx`; ← → walk them, on a phone they pan).
+- A phone is offered the page to send to a computer, not a download; prose
+  wraps at words, commands at the cell.
+
 - The prompt at the bottom is a small shell (`components/Shell.tsx`): `help`,
-  `colo {name}` (Tab completes all 913), `look`, `cd benchmarks`, `ls`,
-  `clear`/Ctrl+L, history on ↑ ↓. Typing anywhere lands there. Its cursor
+  `colo {name}` (Tab completes every scheme), `look`, `cd benchmarks`, `ls`,
+  `clear`/Ctrl+L, history on ↑ ↓. Typing anywhere lands there, and Esc goes
+  back to where you were reading. Its cursor
   glides with hand's constant and sets off hand's cursor effects (`effect
   {name}`; `lib/fx.ts` ports mayag's `cursor_fx.hpp`), failed commands get a
   red mark and their exit code, and `exit` closes the window.

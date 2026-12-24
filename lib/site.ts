@@ -11,7 +11,7 @@ export const site = {
   tagline: "A terminal, and only a terminal.",
   strap: "Probably the most beautiful in the world. Definitely the fastest.",
   description:
-    "hand is a GPU-drawn glass terminal for macOS, Linux and Windows: the fastest at 11 of vtebench's 12 workloads, 913 colour schemes, 1:1 trackpad scrolling, tabs, splits and hints. A terminal, and only a terminal.",
+    `hand is a GPU-drawn glass terminal for macOS, Linux and Windows: the fastest at ${bench.wins[0]} of vtebench's ${bench.rows.length} workloads, ${schemes.count.toLocaleString("en-US")} colour schemes, 1:1 trackpad scrolling, tabs, splits, ssh and hints. A terminal, and only a terminal.`,
 };
 
 export type Bench = typeof bench;

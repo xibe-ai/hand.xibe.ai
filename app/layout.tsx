@@ -6,6 +6,7 @@ import { Tabs, TopBar } from "@/components/Chrome";
 import { DocsCopy, DocsFind } from "@/components/DocsFind";
 import { Fx } from "@/components/Fx";
 import { Hints } from "@/components/Hints";
+import { Look } from "@/components/Look";
 import { Scrollbar } from "@/components/Scrollbar";
 import { Shell } from "@/components/Shell";
 import { TypeOnView } from "@/components/TypeOnView";
@@ -112,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script defer src={UMAMI_SRC} data-website-id={UMAMI_ID} />
       </head>
       <body>
+        <a className="skip" href="#screen">skip to the page</a>
         <div className="desk" aria-hidden="true">
           <span className="w1" />
           <span className="w2" />
@@ -121,20 +123,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TopBar def={def} tag={release.tag} />
         <div className="win">
           <Tabs />
-          <main className="screen">
+          <main className="screen" id="screen">
             {children}
-            <Shell def={def} version={release.version} date={release.date ?? ""} docs={pages.map((p) => [p.slug, p.title])} />
+            <Shell def={def} version={release.version} date={release.date ?? ""} docs={pages.map((p) => [p.slug, p.title])} count={schemes.count} />
           </main>
           <Scrollbar />
         </div>
         <p className="desk-note">
           hand {release.version} · MIT · <a href={site.github}>github.com/1ay1/hand</a> · this page is a hand window
-          drawn in HTML; in a real terminal, <span className="f2">curl handterm.org</span>
+          drawn in HTML; in a real terminal, <button type="button" className="clip f2" data-clip="curl handterm.org">curl handterm.org</button>
         </p>
         <WinState />
         <Hints />
         <DocsFind />
         <DocsCopy />
+        <Look />
         <Fx />
         <TypeOnView />
         <Analytics />

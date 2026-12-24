@@ -1,5 +1,5 @@
 import { pages } from "@/lib/docs";
-import { bench, benchFacts, release, site, word } from "@/lib/site";
+import { bench, benchFacts, release, schemes, site, word } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -25,9 +25,10 @@ export function GET() {
     `## Features`,
     ``,
     `- Glass: translucent, blurred, lit at the rim; four looks (solid, glass, frosted, clear)`,
-    `- 913 colour schemes (iTerm2-Color-Schemes), previewed live`,
+    `- ${schemes.count} colour schemes (iTerm2-Color-Schemes), previewed live`,
     `- 1:1 trackpad scrolling, a scrollback minimap, a live tail`,
     `- Tabs and splits, hints, find and copy mode, a paste guard, shell integration (OSC 133)`,
+    `- SSH: your hosts in a tab, one login per host, tabs that outlive the window, the link and a reboot`,
     `- Kitty graphics and keyboard protocols, sixel, OSC 8, OSC 52, synchronized output`,
     `- Settings live in a tab, saved to ~/.config/hand/hand.vibe`,
     ``,

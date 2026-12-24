@@ -42,7 +42,7 @@ export function Scrollbar() {
     const top = () => el.getBoundingClientRect().top;
     const H = () => Math.max(1, el.clientHeight);
     const icon = new Image();
-    icon.src = "/icon.png";
+    if (document.querySelector(".screen .art")) icon.src = "/icon.png";
 
     const readPal = () => {
       const cs = getComputedStyle(document.documentElement);

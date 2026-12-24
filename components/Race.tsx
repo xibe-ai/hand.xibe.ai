@@ -52,7 +52,7 @@ export function Race({ order }: { order: { name: string; g: number }[] }) {
     <>
       <div className="race-head">
         <span className="race-clock" aria-hidden="true">
-          {phase === "done" ? "hand crossed the line; everyone else stopped where they were" : phase === "go" ? `racing… hand ${Math.round((ms / RUN_MS) * 100)}% of the way` : "on your marks"}
+          {phase === "done" ? "hand crossed the line; the rest stopped where they were" : phase === "go" ? `racing… hand ${Math.round((ms / RUN_MS) * 100)}% of the way` : "on your marks"}
         </span>
         <button className="race-go" onClick={start}>↻ race again</button>
       </div>
